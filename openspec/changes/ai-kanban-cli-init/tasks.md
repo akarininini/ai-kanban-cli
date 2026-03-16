@@ -32,19 +32,19 @@
 
 ## 3. File Storage Layer
 
-- [ ] 3.1 Write tests for storage path resolution
-- [ ] 3.2 Implement storage path resolution (default + KANBAN_HOME)
-- [ ] 3.3 Write tests for board directory creation
-- [ ] 3.4 Implement board directory creation and structure
-- [ ] 3.5 Write tests for board metadata read/write
-- [ ] 3.6 Implement board metadata read/write
-- [ ] 3.7 Write tests for card file read/write with frontmatter parsing
-- [ ] 3.8 Implement card file read/write with frontmatter parsing
-- [ ] 3.9 Write tests for directory listing utilities
-- [ ] 3.10 Implement directory listing utilities
-- [ ] 3.11 Write tests for name sanitization
-- [ ] 3.12 Implement name sanitization for directories
-- [ ] 3.13 **Verify**: `npm test` passes all storage layer tests
+- [x] 3.1 Write tests for storage path resolution
+- [x] 3.2 Implement storage path resolution (default + KANBAN_HOME)
+- [x] 3.3 Write tests for board directory creation
+- [x] 3.4 Implement board directory creation and structure
+- [x] 3.5 Write tests for board metadata read/write
+- [x] 3.6 Implement board metadata read/write
+- [x] 3.7 Write tests for card file read/write with frontmatter parsing
+- [x] 3.8 Implement card file read/write with frontmatter parsing
+- [x] 3.9 Write tests for directory listing utilities
+- [x] 3.10 Implement directory listing utilities
+- [x] 3.11 Write tests for name sanitization
+- [x] 3.12 Implement name sanitization for directories
+- [x] 3.13 **Verify**: `npm test` passes all storage layer tests
 
 > **Stage 3 完成标准**: 所有文件存储层测试通过
 
