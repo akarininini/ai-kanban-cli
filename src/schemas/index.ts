@@ -1,0 +1,43 @@
+import { z } from 'zod';
+
+/**
+ * ISO-8601 datetime string regex pattern
+ */
+const iso8601Regex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/;
+
+/**
+ * Schema for column definition in board metadata
+ */
+export const ColumnDefinitionSchema = z.object({
+  name: z.string().min(1, 'Column name is required'),
+  order: z.number().int().nonnegative('Order must be a non-negative integer'),
+});
+
+/**
+ * Schema for board metadata (.kanban.yaml)
+ */
+export const BoardMetadataSchema = z.object({
+  version: z.string().regex(/^\d+\.\d+$/, 'Version must be in format X.Y'),
+  name: z.string().min(1, 'Board name is required'),
+  created: z.string().regex(iso8601Regex, 'Created must be a valid ISO-8601 timestamp'),
+  columns: z.array(ColumnDefinitionSchema).min(1, 'At least one column is required'),
+});
+
+/**
+ * Schema for card frontmatter in markdown files
+ */
+export const CardFrontmatterSchema = z.object({
+  id: z.string().regex(/^[a-z0-9]{8}$/, 'ID must be 8 lowercase alphanumeric characters'),
+  title: z.string().min(1, 'Title is required'),
+  created: z.string().regex(iso8601Regex, 'Created must be a valid ISO-8601 timestamp'),
+  updated: z.string().regex(iso8601Regex, 'Updated must be a valid ISO-8601 timestamp'),
+  tags: z.array(z.string()).default([]),
+  column: z.string().min(1, 'Column is required'),
+});
+
+/**
+ * Type inference from schemas
+ */
+export type ColumnDefinitionFromSchema = z.infer<typeof ColumnDefinitionSchema>;
+export type BoardMetadataFromSchema = z.infer<typeof BoardMetadataSchema>;
+export type CardFrontmatterFromSchema = z.infer<typeof CardFrontmatterSchema>;

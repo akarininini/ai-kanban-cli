@@ -1,14 +1,14 @@
 ## 1. Project Setup
 
-- [ ] 1.1 Initialize npm project with `package.json`
-- [ ] 1.2 Configure TypeScript with `tsconfig.json`
-- [ ] 1.3 Set up project directory structure (src/, bin/, tests/, etc.)
-- [ ] 1.4 Add dependencies: commander, zod, gray-matter, yaml
-- [ ] 1.5 Add dev dependencies: vitest, @types/node
-- [ ] 1.6 Configure build scripts and test scripts
-- [ ] 1.7 Set up vitest configuration
-- [ ] 1.8 Write project README.md with tech stack and usage
-- [ ] 1.9 **Verify**: `npm test` runs successfully (empty test suite passes)
+- [x] 1.1 Initialize npm project with `package.json`
+- [x] 1.2 Configure TypeScript with `tsconfig.json`
+- [x] 1.3 Set up project directory structure (src/, bin/, tests/, etc.)
+- [x] 1.4 Add dependencies: commander, zod, gray-matter, yaml
+- [x] 1.5 Add dev dependencies: vitest, @types/node
+- [x] 1.6 Configure build scripts and test scripts
+- [x] 1.7 Set up vitest configuration
+- [x] 1.8 Write project README.md with tech stack and usage
+- [x] 1.9 **Verify**: `npm test` runs successfully (empty test suite passes)
 
 > **Stage 1 完成标准**: 项目结构完整，TypeScript 编译通过，测试框架就绪
 
@@ -16,15 +16,15 @@
 
 ## 2. Core Types and Schemas
 
-- [ ] 2.1 Write tests for TypeScript interfaces (Board, Column, Card)
-- [ ] 2.2 Define TypeScript interfaces for Board, Column, Card
-- [ ] 2.3 Write tests for Zod board metadata schema
-- [ ] 2.4 Create Zod schemas for board metadata (`.kanban.yaml`)
-- [ ] 2.5 Write tests for Zod card frontmatter schema
-- [ ] 2.6 Create Zod schemas for card frontmatter
-- [ ] 2.7 Write tests for card ID generation utility
-- [ ] 2.8 Implement card ID generation utility
-- [ ] 2.9 **Verify**: `npm test` passes all schema and type tests
+- [x] 2.1 Write tests for TypeScript interfaces (Board, Column, Card)
+- [x] 2.2 Define TypeScript interfaces for Board, Column, Card
+- [x] 2.3 Write tests for Zod board metadata schema
+- [x] 2.4 Create Zod schemas for board metadata (`.kanban.yaml`)
+- [x] 2.5 Write tests for Zod card frontmatter schema
+- [x] 2.6 Create Zod schemas for card frontmatter
+- [x] 2.7 Write tests for card ID generation utility
+- [x] 2.8 Implement card ID generation utility
+- [x] 2.9 **Verify**: `npm test` passes all schema and type tests
 
 > **Stage 2 完成标准**: 所有类型定义和 Schema 验证测试通过
 

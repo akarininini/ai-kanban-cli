@@ -19,6 +19,7 @@
 | Schema 验证 | Zod |
 | Frontmatter 解析 | gray-matter |
 | YAML 处理 | yaml |
+| 测试框架 | Vitest |
 
 ## 安装
 
