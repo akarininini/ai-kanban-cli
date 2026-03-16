@@ -28,6 +28,28 @@ AI agents 需要一个简单、可预测的看板管理工具来跟踪任务进�
 ## Impact
 
 - **新建项目**: 从零开始的 TypeScript 项目
-- **技术栈**: TypeScript + Node.js + Commander.js（CLI框架）+ Zod（Schema验证）
+- **技术栈**: TypeScript + Node.js + Commander.js（CLI框架）+ Zod（Schema验证）+ Vitest（测试框架）
 - **存储格式**: 纯 Markdown 文件，无需数据库
 - **目标用户**: AI agents（主要）、开发者（次要）
+
+## Testing Strategy
+
+采用 **测试驱动开发（TDD）** 方法论：
+
+### 工作流程
+每个阶段遵循 **Red-Green-Refactor** 循环：
+1. **Red**: 先编写失败的单元测试
+2. **Green**: 实现最小代码使测试通过
+3. **Refactor**: 重构代码，确保测试仍然通过
+
+### 阶段验收标准
+- 每个阶段结束时必须运行 `npm test`
+- 所有该阶段的单元测试必须通过
+- 无法通过测试的阶段视为未完成
+
+### 测试覆盖范围
+- **Stage 2**: 类型定义和 Schema 验证测试
+- **Stage 3**: 文件存储层测试
+- **Stage 4-7**: 各命令的功能测试
+- **Stage 8**: CLI 基础设施测试
+- **Stage 9**: 集成测试和覆盖率报告（目标 > 80%）
