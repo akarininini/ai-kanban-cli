@@ -287,9 +287,11 @@ describe('Card file read/write', () => {
 describe('Directory listing utilities', () => {
   const originalEnv = process.env.KANBAN_HOME;
   let tempDir: string;
+  let testCounter = 0;
 
   beforeEach(() => {
-    tempDir = join(tmpdir(), `kanban-test-${Date.now()}`);
+    testCounter++;
+    tempDir = join(tmpdir(), `kanban-list-test-${Date.now()}-${testCounter}`);
     mkdirSync(tempDir, { recursive: true });
     process.env.KANBAN_HOME = tempDir;
   });

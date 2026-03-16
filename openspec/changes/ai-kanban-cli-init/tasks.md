@@ -52,17 +52,17 @@
 
 ## 4. Board Management Commands
 
-- [ ] 4.1 Write tests for `kanban board create <name>`
-- [ ] 4.2 Implement `kanban board create <name>`
-- [ ] 4.3 Write tests for `kanban board list`
-- [ ] 4.4 Implement `kanban board list`
-- [ ] 4.5 Write tests for `kanban board show <name>`
-- [ ] 4.6 Implement `kanban board show <name>`
-- [ ] 4.7 Write tests for `kanban board delete <name>`
-- [ ] 4.8 Implement `kanban board delete <name>`
-- [ ] 4.9 Write tests for `kanban board archive <name>`
-- [ ] 4.10 Implement `kanban board archive <name>`
-- [ ] 4.11 **Verify**: `npm test` passes all board management tests
+- [x] 4.1 Write tests for `kanban board create <name>`
+- [x] 4.2 Implement `kanban board create <name>`
+- [x] 4.3 Write tests for `kanban board list`
+- [x] 4.4 Implement `kanban board list`
+- [x] 4.5 Write tests for `kanban board show <name>`
+- [x] 4.6 Implement `kanban board show <name>`
+- [x] 4.7 Write tests for `kanban board delete <name>`
+- [x] 4.8 Implement `kanban board delete <name>`
+- [x] 4.9 Write tests for `kanban board archive <name>`
+- [x] 4.10 Implement `kanban board archive <name>`
+- [x] 4.11 **Verify**: `npm test` passes all board management tests
 
 > **Stage 4 完成标准**: 所有看板管理命令测试通过
 
