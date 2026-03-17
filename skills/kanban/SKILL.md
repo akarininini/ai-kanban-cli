@@ -7,8 +7,9 @@ description: |
   - Organize work into columns (Backlog, In Progress, Done, etc.)
   - Track project progress with a simple file-based system
   - Search and filter tasks
+  - Set and track task deadlines
 
-  Trigger when users mention: kanban, task board, project board, cards, columns, backlog, sprint planning, task management, or want to organize/track work items.
+  Trigger when users mention: kanban, task board, project board, cards, columns, backlog, sprint planning, task management, deadlines, due dates, overdue tasks, or want to organize/track work items.
 ---
 
 # AI Kanban CLI
@@ -21,6 +22,7 @@ A file-based Kanban CLI tool designed for AI agents. All data is stored as Markd
 - **File-based**: All data in `~/.kanban/boards/` as Markdown files
 - **Zero runtime dependencies**: Bundled as a single executable
 - **Schema validation**: Built-in format validation
+- **Deadline tracking**: Set due dates and filter by deadline status
 
 ## CLI Commands
 
@@ -78,6 +80,10 @@ node kanban.bundle.cjs card add <board> <column> <title> \
   --content "Description text" \
   --tags feature priority --json
 
+# Create with deadline
+node kanban.bundle.cjs card add <board> <column> <title> \
+  --due 2024-03-15 --json
+
 # Show card details
 node kanban.bundle.cjs card show <board> <id> --json
 
@@ -86,6 +92,12 @@ node kanban.bundle.cjs card edit <board> <id> \
   --title "New title" \
   --content "New content" \
   --tags new tags --json
+
+# Set or update deadline
+node kanban.bundle.cjs card edit <board> <id> --due 2024-03-20 --json
+
+# Remove deadline
+node kanban.bundle.cjs card edit <board> <id> --due none --json
 
 # Move card to another column
 node kanban.bundle.cjs card move <board> <id> <column> --json
@@ -98,8 +110,23 @@ node kanban.bundle.cjs card list <board> --json
 node kanban.bundle.cjs card list <board> --column "In Progress" --json
 node kanban.bundle.cjs card list <board> --tag feature --json
 
+# List overdue cards
+node kanban.bundle.cjs card list <board> --overdue --json
+
+# List cards due soon (within 3 days by default)
+node kanban.bundle.cjs card list <board> --due-soon --json
+
+# List cards due within custom range
+node kanban.bundle.cjs card list <board> --due-soon --days 7 --json
+
+# Sort cards by deadline
+node kanban.bundle.cjs card list <board> --sort deadline --json
+
 # Search cards by keyword
 node kanban.bundle.cjs card search <board> <keyword> --json
+
+# Show deadline summary
+node kanban.bundle.cjs card deadline <board> --json
 ```
 
 ### Schema Validation
@@ -142,6 +169,7 @@ tags:
   - feature
   - auth
 column: Backlog
+dueDate: 2024-03-15
 ---
 
 ## Description
@@ -155,6 +183,8 @@ Implement JWT-based user login...
 - [ ] Add unit tests
 ```
 
+The `dueDate` field is optional and uses ISO-8601 date format (YYYY-MM-DD).
+
 ## Environment Variables
 
 | Variable | Description | Default |
@@ -167,6 +197,8 @@ Implement JWT-based user login...
 2. **Use meaningful tags** for filtering (e.g., `feature`, `bug`, `urgent`)
 3. **Keep card titles concise** - use content field for details
 4. **Regular validation** - run `schema validate --all` periodically
+5. **Set deadlines** for time-sensitive tasks using `--due YYYY-MM-DD`
+6. **Review overdue tasks** regularly with `card list --overdue`
 
 ## Common Workflows
 
@@ -190,4 +222,20 @@ node kanban.bundle.cjs board create bugs --columns "New" "Investigating" "Fixed"
 
 # Report bug
 node kanban.bundle.cjs card add bugs "New" "Login timeout after 5 min" --content "Users report session expires unexpectedly" --tags bug auth --json
+```
+
+### Deadline Tracking
+```bash
+# Add tasks with deadlines
+node kanban.bundle.cjs card add my-project "In Progress" "Complete API integration" --due 2024-03-20 --json
+node kanban.bundle.cjs card add my-project "Backlog" "Write documentation" --due 2024-03-25 --json
+
+# Check deadline summary
+node kanban.bundle.cjs card deadline my-project --json
+
+# List overdue tasks
+node kanban.bundle.cjs card list my-project --overdue --json
+
+# List tasks due in next 7 days
+node kanban.bundle.cjs card list my-project --due-soon --days 7 --json
 ```

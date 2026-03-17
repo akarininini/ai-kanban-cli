@@ -48,6 +48,7 @@ export interface CardFrontmatter {
   updated: string; // ISO-8601 timestamp
   tags: string[];
   column: string;
+  dueDate?: string; // ISO-8601 date (YYYY-MM-DD), optional
 }
 
 /**
@@ -62,4 +63,5 @@ export interface Card {
   column: string;
   content: string; // Markdown body content
   path: string;
+  dueDate?: string; // ISO-8601 date (YYYY-MM-DD), optional
 }

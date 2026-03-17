@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { addCard, showCard, editCard, moveCard, deleteCard, listCards, searchCards } from '../src/commands/card.js';
+import { addCard, showCard, editCard, moveCard, deleteCard, listCards, searchCards, deadlineSummary } from '../src/commands/card.js';
 import { createBoard } from '../src/commands/board.js';
 import { tmpdir } from 'os';
 import { mkdirSync, rmSync, existsSync } from 'fs';
@@ -53,6 +53,18 @@ describe('Card commands', () => {
     it('should throw if column does not exist', () => {
       expect(() => addCard('test-board', 'Nonexistent', 'Test')).toThrow('not found');
     });
+
+    it('should create card with dueDate', () => {
+      const card = addCard('test-board', 'Backlog', 'Urgent task', '', [], '2024-03-20');
+
+      expect(card.dueDate).toBe('2024-03-20');
+    });
+
+    it('should create card without dueDate (backward compatibility)', () => {
+      const card = addCard('test-board', 'Backlog', 'Regular task');
+
+      expect(card.dueDate).toBeUndefined();
+    });
   });
 
   describe('showCard', () => {
@@ -98,6 +110,27 @@ describe('Card commands', () => {
       const card = editCard('test-board', created.id, { title: 'Updated' });
 
       expect(new Date(card.updated).getTime()).toBeGreaterThanOrEqual(new Date(created.updated).getTime());
+    });
+
+    it('should set dueDate on existing card', () => {
+      const created = addCard('test-board', 'Backlog', 'Test');
+      const card = editCard('test-board', created.id, { dueDate: '2024-03-20' });
+
+      expect(card.dueDate).toBe('2024-03-20');
+    });
+
+    it('should remove dueDate when set to null', () => {
+      const created = addCard('test-board', 'Backlog', 'Test', '', [], '2024-03-20');
+      const card = editCard('test-board', created.id, { dueDate: null });
+
+      expect(card.dueDate).toBeUndefined();
+    });
+
+    it('should keep existing dueDate when not specified', () => {
+      const created = addCard('test-board', 'Backlog', 'Test', '', [], '2024-03-20');
+      const card = editCard('test-board', created.id, { title: 'Updated title' });
+
+      expect(card.dueDate).toBe('2024-03-20');
     });
   });
 
@@ -154,6 +187,65 @@ describe('Card commands', () => {
       expect(cards).toHaveLength(1);
       expect(cards[0].tags).toContain('feature');
     });
+
+    it('should filter overdue cards', () => {
+      // Create cards with different due dates relative to "today"
+      // Since we can't control today, we use relative dates
+      const today = new Date().toISOString().split('T')[0];
+      const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+
+      addCard('test-board', 'Backlog', 'Overdue task', '', [], yesterday);
+      addCard('test-board', 'Backlog', 'Future task', '', [], tomorrow);
+      addCard('test-board', 'Backlog', 'No deadline');
+
+      const cards = listCards('test-board', { overdue: true });
+      expect(cards).toHaveLength(1);
+      expect(cards[0].title).toBe('Overdue task');
+    });
+
+    it('should filter due soon cards', () => {
+      const today = new Date().toISOString().split('T')[0];
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      const nextWeek = new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0];
+
+      addCard('test-board', 'Backlog', 'Due soon task', '', [], tomorrow);
+      addCard('test-board', 'Backlog', 'Far future task', '', [], nextWeek);
+      addCard('test-board', 'Backlog', 'No deadline');
+
+      const cards = listCards('test-board', { dueSoon: true });
+      expect(cards.length).toBeGreaterThanOrEqual(1);
+    });
+
+    it('should filter due soon cards with custom days', () => {
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      const in5Days = new Date(Date.now() + 5 * 86400000).toISOString().split('T')[0];
+      const in10Days = new Date(Date.now() + 10 * 86400000).toISOString().split('T')[0];
+
+      addCard('test-board', 'Backlog', 'Tomorrow task', '', [], tomorrow);
+      addCard('test-board', 'Backlog', '5 days task', '', [], in5Days);
+      addCard('test-board', 'Backlog', '10 days task', '', [], in10Days);
+
+      const cards = listCards('test-board', { dueSoon: true, dueSoonDays: 7 });
+      expect(cards.length).toBe(2);
+    });
+
+    it('should sort by deadline', () => {
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      const in3Days = new Date(Date.now() + 3 * 86400000).toISOString().split('T')[0];
+      const in7Days = new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0];
+
+      addCard('test-board', 'Backlog', 'Week task', '', [], in7Days);
+      addCard('test-board', 'Backlog', 'Tomorrow task', '', [], tomorrow);
+      addCard('test-board', 'Backlog', '3 days task', '', [], in3Days);
+      addCard('test-board', 'Backlog', 'No deadline');
+
+      const cards = listCards('test-board', { sort: 'deadline' });
+      expect(cards[0].title).toBe('Tomorrow task');
+      expect(cards[1].title).toBe('3 days task');
+      expect(cards[2].title).toBe('Week task');
+      expect(cards[3].title).toBe('No deadline');
+    });
   });
 
   describe('searchCards', () => {
@@ -179,6 +271,40 @@ describe('Card commands', () => {
 
       const cards = searchCards('test-board', 'login');
       expect(cards).toHaveLength(1);
+    });
+  });
+
+  describe('deadlineSummary', () => {
+    it('should group cards by deadline status', () => {
+      const today = new Date().toISOString().split('T')[0];
+      const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      const in5Days = new Date(Date.now() + 5 * 86400000).toISOString().split('T')[0];
+
+      addCard('test-board', 'Backlog', 'Overdue task', '', [], yesterday);
+      addCard('test-board', 'Backlog', 'Due today', '', [], today);
+      addCard('test-board', 'Backlog', 'Due this week', '', [], in5Days);
+      addCard('test-board', 'Backlog', 'No deadline');
+
+      const summary = deadlineSummary('test-board');
+
+      expect(summary.overdue).toHaveLength(1);
+      expect(summary.dueToday).toHaveLength(1);
+      expect(summary.dueThisWeek).toHaveLength(1);
+      expect(summary.noDeadline).toHaveLength(1);
+    });
+
+    it('should return empty arrays for board with no cards', () => {
+      const summary = deadlineSummary('test-board');
+
+      expect(summary.overdue).toHaveLength(0);
+      expect(summary.dueToday).toHaveLength(0);
+      expect(summary.dueThisWeek).toHaveLength(0);
+      expect(summary.noDeadline).toHaveLength(0);
+    });
+
+    it('should throw if board does not exist', () => {
+      expect(() => deadlineSummary('nonexistent')).toThrow('not found');
     });
   });
 });

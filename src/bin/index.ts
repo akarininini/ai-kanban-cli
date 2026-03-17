@@ -24,7 +24,8 @@ import {
   moveCard,
   deleteCard,
   listCards,
-  searchCards
+  searchCards,
+  deadlineSummary
 } from '../commands/card.js';
 import {
   validateBoard,
@@ -187,9 +188,14 @@ cardCmd
   .description('Create a new card')
   .option('-c, --content <content>', 'Card content/description')
   .option('-t, --tags <tags...>', 'Tags for the card')
+  .option('-d, --due <date>', 'Due date (YYYY-MM-DD format)')
   .action((board, column, title, options) => {
     try {
-      const card = addCard(board, column, title, options.content ?? '', options.tags ?? []);
+      // Validate due date format if provided
+      if (options.due && !/^\d{4}-\d{2}-\d{2}$/.test(options.due)) {
+        throw new Error('Invalid date format. Use YYYY-MM-DD');
+      }
+      const card = addCard(board, column, title, options.content ?? '', options.tags ?? [], options.due);
       output(card, `Card '${card.id}' created`);
     } catch (err) {
       handleError(err);
@@ -214,12 +220,24 @@ cardCmd
   .option('--title <title>', 'New title')
   .option('--content <content>', 'New content')
   .option('--tags <tags...>', 'New tags')
+  .option('-d, --due <date>', 'Due date (YYYY-MM-DD format, or "none" to remove)')
   .action((board, id, options) => {
     try {
-      const updates: { title?: string; content?: string; tags?: string[] } = {};
+      const updates: { title?: string; content?: string; tags?: string[]; dueDate?: string | null } = {};
       if (options.title) updates.title = options.title;
       if (options.content) updates.content = options.content;
       if (options.tags) updates.tags = options.tags;
+
+      // Handle due date
+      if (options.due !== undefined) {
+        if (options.due.toLowerCase() === 'none') {
+          updates.dueDate = null; // Signal to remove
+        } else if (!/^\d{4}-\d{2}-\d{2}$/.test(options.due)) {
+          throw new Error('Invalid date format. Use YYYY-MM-DD');
+        } else {
+          updates.dueDate = options.due;
+        }
+      }
 
       const card = editCard(board, id, updates);
       output(card, `Card '${id}' updated`);
@@ -257,11 +275,19 @@ cardCmd
   .description('List cards in a board')
   .option('-c, --column <column>', 'Filter by column')
   .option('-t, --tag <tag>', 'Filter by tag')
+  .option('--overdue', 'Show only overdue cards')
+  .option('--due-soon', 'Show cards due soon (within 3 days by default)')
+  .option('--days <number>', 'Custom days for --due-soon filter', parseInt)
+  .option('--sort <field>', 'Sort by field (deadline)')
   .action((board, options) => {
     try {
       const cards = listCards(board, {
         column: options.column,
-        tag: options.tag
+        tag: options.tag,
+        overdue: options.overdue,
+        dueSoon: options.dueSoon,
+        dueSoonDays: options.days,
+        sort: options.sort
       });
       output(cards, `Found ${cards.length} card(s)`);
     } catch (err) {
@@ -276,6 +302,18 @@ cardCmd
     try {
       const cards = searchCards(board, keyword);
       output(cards, `Found ${cards.length} card(s) matching '${keyword}'`);
+    } catch (err) {
+      handleError(err);
+    }
+  });
+
+cardCmd
+  .command('deadline <board>')
+  .description('Show deadline summary for a board')
+  .action((board) => {
+    try {
+      const summary = deadlineSummary(board);
+      output(summary, `Deadline summary for '${board}'`);
     } catch (err) {
       handleError(err);
     }

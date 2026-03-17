@@ -18,6 +18,11 @@ function buildCardContent(frontmatter: CardFrontmatter, content: string): string
     column: frontmatter.column,
   };
 
+  // Only include dueDate if it's defined
+  if (frontmatter.dueDate !== undefined) {
+    data.dueDate = frontmatter.dueDate;
+  }
+
   const file = matter.stringify(content, data);
   return file;
 }
@@ -37,6 +42,7 @@ export function writeCard(boardName: string, card: Card): void {
     updated: card.updated,
     tags: card.tags,
     column: card.column,
+    dueDate: card.dueDate,
   };
 
   const content = buildCardContent(frontmatter, card.content);
@@ -71,6 +77,7 @@ export function readCard(boardName: string, columnName: string, cardId: string):
     column: data.column as string,
     content: content.trim(),
     path: cardPath,
+    dueDate: data.dueDate as string | undefined,
   };
 }
 

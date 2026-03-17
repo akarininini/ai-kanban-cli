@@ -177,5 +177,62 @@ describe('Zod schemas', () => {
       });
       expect(result.success).toBe(false);
     });
+
+    it('should validate card with valid dueDate', () => {
+      const result = CardFrontmatterSchema.safeParse({
+        id: 'abc12345',
+        title: 'Task with deadline',
+        created: '2024-01-15T10:30:00Z',
+        updated: '2024-01-15T10:30:00Z',
+        tags: ['urgent'],
+        column: 'In Progress',
+        dueDate: '2024-03-15',
+      });
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(result.data.dueDate).toBe('2024-03-15');
+      }
+    });
+
+    it('should validate card without dueDate (backward compatibility)', () => {
+      const result = CardFrontmatterSchema.safeParse({
+        id: 'abc12345',
+        title: 'Task without deadline',
+        created: '2024-01-15T10:30:00Z',
+        updated: '2024-01-15T10:30:00Z',
+        tags: [],
+        column: 'Backlog',
+      });
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(result.data.dueDate).toBeUndefined();
+      }
+    });
+
+    it('should reject invalid dueDate format', () => {
+      const result = CardFrontmatterSchema.safeParse({
+        id: 'abc12345',
+        title: 'Task',
+        created: '2024-01-15T10:30:00Z',
+        updated: '2024-01-15T10:30:00Z',
+        tags: [],
+        column: 'Backlog',
+        dueDate: '03/15/2024',
+      });
+      expect(result.success).toBe(false);
+    });
+
+    it('should reject dueDate with time component', () => {
+      const result = CardFrontmatterSchema.safeParse({
+        id: 'abc12345',
+        title: 'Task',
+        created: '2024-01-15T10:30:00Z',
+        updated: '2024-01-15T10:30:00Z',
+        tags: [],
+        column: 'Backlog',
+        dueDate: '2024-03-15T23:59:59Z',
+      });
+      expect(result.success).toBe(false);
+    });
   });
 });

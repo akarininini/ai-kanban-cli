@@ -6,6 +6,11 @@ import { z } from 'zod';
 const iso8601Regex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/;
 
 /**
+ * ISO-8601 date string regex pattern (YYYY-MM-DD)
+ */
+const iso8601DateRegex = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
  * Schema for column definition in board metadata
  */
 export const ColumnDefinitionSchema = z.object({
@@ -33,6 +38,7 @@ export const CardFrontmatterSchema = z.object({
   updated: z.string().regex(iso8601Regex, 'Updated must be a valid ISO-8601 timestamp'),
   tags: z.array(z.string()).default([]),
   column: z.string().min(1, 'Column is required'),
+  dueDate: z.string().regex(iso8601DateRegex, 'dueDate must be a valid ISO-8601 date (YYYY-MM-DD)').optional(),
 });
 
 /**

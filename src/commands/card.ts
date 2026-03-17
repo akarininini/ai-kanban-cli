@@ -4,6 +4,7 @@ import { boardExists, readBoardMetadata, writeCard as writeCardStorage, readCard
 import { getBoardPath, getCardPath } from '../storage/path.js';
 import type { Card, CardFrontmatter } from '../types/index.js';
 import { generateCardId } from '../utils/id.js';
+import { isOverdue, isDueSoon, sortByDeadline, getTodayDate, groupByDeadline } from '../utils/deadline.js';
 
 /**
  * Find which column a card belongs to
@@ -28,7 +29,8 @@ export function addCard(
   columnName: string,
   title: string,
   content: string = '',
-  tags: string[] = []
+  tags: string[] = [],
+  dueDate?: string
 ): Card {
   if (!boardExists(boardName)) {
     throw new Error(`Board '${boardName}' not found`);
@@ -49,6 +51,7 @@ export function addCard(
     column: columnName,
     content,
     path: '',
+    ...(dueDate && { dueDate }),
   };
 
   writeCardStorage(boardName, card);
@@ -78,7 +81,7 @@ export function showCard(boardName: string, cardId: string): Card {
 export function editCard(
   boardName: string,
   cardId: string,
-  updates: Partial<Pick<Card, 'title' | 'content' | 'tags'>>
+  updates: Partial<Pick<Card, 'title' | 'content' | 'tags'>> & { dueDate?: string | null }
 ): Card {
   if (!boardExists(boardName)) {
     throw new Error(`Board '${boardName}' not found`);
@@ -91,12 +94,21 @@ export function editCard(
 
   const card = readCardStorage(boardName, columnName, cardId);
 
+  // Handle dueDate update: null means remove, string means set, undefined means keep
+  let newDueDate = card.dueDate;
+  if (updates.dueDate === null) {
+    newDueDate = undefined;
+  } else if (updates.dueDate !== undefined) {
+    newDueDate = updates.dueDate;
+  }
+
   const updatedCard: Card = {
     ...card,
     title: updates.title ?? card.title,
     content: updates.content ?? card.content,
     tags: updates.tags ?? card.tags,
     updated: new Date().toISOString(),
+    dueDate: newDueDate,
   };
 
   writeCardStorage(boardName, updatedCard);
@@ -171,7 +183,14 @@ export function deleteCard(boardName: string, cardId: string): void {
  */
 export function listCards(
   boardName: string,
-  options?: { column?: string; tag?: string }
+  options?: {
+    column?: string;
+    tag?: string;
+    overdue?: boolean;
+    dueSoon?: boolean;
+    dueSoonDays?: number;
+    sort?: string;
+  }
 ): Card[] {
   if (!boardExists(boardName)) {
     throw new Error(`Board '${boardName}' not found`);
@@ -195,6 +214,23 @@ export function listCards(
     allCards = allCards.filter(card => options.tag && card.tags.includes(options.tag));
   }
 
+  // Deadline filters
+  const today = getTodayDate();
+
+  if (options?.overdue) {
+    allCards = allCards.filter(card => isOverdue(card, today));
+  }
+
+  if (options?.dueSoon) {
+    const days = options.dueSoonDays ?? 3;
+    allCards = allCards.filter(card => isDueSoon(card, today, days));
+  }
+
+  // Sorting
+  if (options?.sort === 'deadline') {
+    allCards = sortByDeadline(allCards);
+  }
+
   return allCards;
 }
 
@@ -213,4 +249,23 @@ export function searchCards(boardName: string, keyword: string): Card[] {
     card.title.toLowerCase().includes(lowerKeyword) ||
     card.content.toLowerCase().includes(lowerKeyword)
   );
+}
+
+/**
+ * Get deadline summary for a board
+ */
+export function deadlineSummary(boardName: string): {
+  overdue: Card[];
+  dueToday: Card[];
+  dueThisWeek: Card[];
+  noDeadline: Card[];
+} {
+  if (!boardExists(boardName)) {
+    throw new Error(`Board '${boardName}' not found`);
+  }
+
+  const allCards = listCards(boardName);
+  const today = getTodayDate();
+
+  return groupByDeadline(allCards, today);
 }

@@ -65,6 +65,35 @@ describe('TypeScript interfaces', () => {
       expect(card.id).toBe('abc12345');
       expect(card.tags).toContain('feature');
     });
+
+    it('should define a Card with dueDate', () => {
+      const card: Card = {
+        id: 'abc12345',
+        title: 'Urgent task',
+        created: '2024-01-15T10:30:00Z',
+        updated: '2024-01-15T14:20:00Z',
+        tags: ['urgent'],
+        column: 'In Progress',
+        content: 'Must be completed soon',
+        path: '/home/user/.kanban/boards/my-project/In Progress/abc12345.md',
+        dueDate: '2024-01-20',
+      };
+      expect(card.dueDate).toBe('2024-01-20');
+    });
+
+    it('should allow Card without dueDate (backward compatibility)', () => {
+      const card: Card = {
+        id: 'def67890',
+        title: 'No deadline task',
+        created: '2024-01-15T10:30:00Z',
+        updated: '2024-01-15T14:20:00Z',
+        tags: [],
+        column: 'Backlog',
+        content: '',
+        path: '/home/user/.kanban/boards/my-project/Backlog/def67890.md',
+      };
+      expect(card.dueDate).toBeUndefined();
+    });
   });
 
   describe('CardFrontmatter interface', () => {
@@ -79,6 +108,31 @@ describe('TypeScript interfaces', () => {
       };
       expect(frontmatter.id).toBe('xyz789');
       expect(frontmatter.column).toBe('Done');
+    });
+
+    it('should define CardFrontmatter with dueDate', () => {
+      const frontmatter: CardFrontmatter = {
+        id: 'xyz789',
+        title: 'Deadline task',
+        created: '2024-01-15T10:30:00Z',
+        updated: '2024-01-15T14:20:00Z',
+        tags: ['urgent'],
+        column: 'In Progress',
+        dueDate: '2024-03-15',
+      };
+      expect(frontmatter.dueDate).toBe('2024-03-15');
+    });
+
+    it('should allow CardFrontmatter without dueDate', () => {
+      const frontmatter: CardFrontmatter = {
+        id: 'xyz789',
+        title: 'No deadline',
+        created: '2024-01-15T10:30:00Z',
+        updated: '2024-01-15T14:20:00Z',
+        tags: [],
+        column: 'Backlog',
+      };
+      expect(frontmatter.dueDate).toBeUndefined();
     });
   });
 });
