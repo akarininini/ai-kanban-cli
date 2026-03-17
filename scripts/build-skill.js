@@ -58,8 +58,18 @@ async function createSkillPackage() {
     await rm(outputFile);
   }
 
-  // Use system zip command
-  const cmd = `cd "${SKILL_DIR}" && zip -r "${outputFile}" SKILL.md scripts/kanban.bundle.cjs -x "*.pyc" -x "__pycache__/*" -x ".DS_Store"`;
+  // Use system zip command with kanban/ prefix directory
+  // Create temp directory structure, zip it, then cleanup
+  const tempDir = resolve(DIST_DIR, 'kanban-temp');
+  const cmd = `
+    rm -rf "${tempDir}" && \
+    mkdir -p "${tempDir}/kanban/scripts" && \
+    cp "${SKILL_DIR}/SKILL.md" "${tempDir}/kanban/" && \
+    cp "${BUNDLE_FILE}" "${tempDir}/kanban/scripts/" && \
+    cd "${tempDir}" && \
+    zip -r "${outputFile}" kanban -x "*.pyc" -x "__pycache__/*" -x ".DS_Store" && \
+    rm -rf "${tempDir}"
+  `;
 
   try {
     execSync(cmd, { stdio: 'pipe' });
