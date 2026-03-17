@@ -46,16 +46,20 @@ async function bundle() {
 async function createSkillPackage() {
   console.log('📦 Creating skill package...');
 
-  const outputFile = resolve(DIST_DIR, 'kanban.skill');
+  const skillFile = resolve(DIST_DIR, 'kanban.skill');
+  const zipFile = resolve(DIST_DIR, 'kanban.zip');
 
   // Ensure directories exist
   if (!existsSync(DIST_DIR)) {
     await mkdir(DIST_DIR, { recursive: true });
   }
 
-  // Remove existing skill file
-  if (existsSync(outputFile)) {
-    await rm(outputFile);
+  // Remove existing files
+  if (existsSync(skillFile)) {
+    await rm(skillFile);
+  }
+  if (existsSync(zipFile)) {
+    await rm(zipFile);
   }
 
   // Use system zip command with kanban/ prefix directory
@@ -67,7 +71,8 @@ async function createSkillPackage() {
     cp "${SKILL_DIR}/SKILL.md" "${tempDir}/kanban/" && \
     cp "${BUNDLE_FILE}" "${tempDir}/kanban/scripts/" && \
     cd "${tempDir}" && \
-    zip -r "${outputFile}" kanban -x "*.pyc" -x "__pycache__/*" -x ".DS_Store" && \
+    zip -r "${skillFile}" kanban -x "*.pyc" -x "__pycache__/*" -x ".DS_Store" && \
+    cp "${skillFile}" "${zipFile}" && \
     rm -rf "${tempDir}"
   `;
 
@@ -75,10 +80,11 @@ async function createSkillPackage() {
     execSync(cmd, { stdio: 'pipe' });
 
     // Get file size
-    const stats = execSync(`stat -c%s "${outputFile}" 2>/dev/null || stat -f%z "${outputFile}"`).toString().trim();
+    const stats = execSync(`stat -c%s "${skillFile}" 2>/dev/null || stat -f%z "${skillFile}"`).toString().trim();
     const sizeKB = (parseInt(stats) / 1024).toFixed(1);
 
-    console.log(`   ✓ Created: ${relative(ROOT_DIR, outputFile)} (${sizeKB} KB)`);
+    console.log(`   ✓ Created: ${relative(ROOT_DIR, skillFile)} (${sizeKB} KB)`);
+    console.log(`   ✓ Created: ${relative(ROOT_DIR, zipFile)} (${sizeKB} KB)`);
   } catch (error) {
     throw new Error('Failed to create zip file. Make sure zip command is available.');
   }
