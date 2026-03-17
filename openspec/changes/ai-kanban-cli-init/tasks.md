@@ -110,15 +110,15 @@
 
 ## 7. Schema Validation Commands
 
-- [ ] 7.1 Write tests for `kanban schema validate <board>`
-- [ ] 7.2 Implement `kanban schema validate <board>`
-- [ ] 7.3 Write tests for `kanban schema validate --all`
-- [ ] 7.4 Implement `kanban schema validate --all`
-- [ ] 7.5 Write tests for `kanban schema validate --fix`
-- [ ] 7.6 Implement `kanban schema validate --fix`
-- [ ] 7.7 Write tests for `kanban schema export --format json|typescript`
-- [ ] 7.8 Implement `kanban schema export --format json|typescript`
-- [ ] 7.9 **Verify**: `npm test` passes all schema validation tests
+- [x] 7.1 Write tests for `kanban schema validate <board>`
+- [x] 7.2 Implement `kanban schema validate <board>`
+- [x] 7.3 Write tests for `kanban schema validate --all`
+- [x] 7.4 Implement `kanban schema validate --all`
+- [x] 7.5 Write tests for `kanban schema validate --fix`
+- [x] 7.6 Implement `kanban schema validate --fix`
+- [x] 7.7 Write tests for `kanban schema export --format json|typescript`
+- [x] 7.8 Implement `kanban schema export --format json|typescript`
+- [x] 7.9 **Verify**: `npm test` passes all schema validation tests
 
 > **Stage 7 完成标准**: 所有 Schema 验证命令测试通过
 
