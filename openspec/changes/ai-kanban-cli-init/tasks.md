@@ -70,17 +70,17 @@
 
 ## 5. Column Management Commands
 
-- [ ] 5.1 Write tests for `kanban column add <board> <name>`
-- [ ] 5.2 Implement `kanban column add <board> <name>`
-- [ ] 5.3 Write tests for `kanban column rename <board> <old> <new>`
-- [ ] 5.4 Implement `kanban column rename <board> <old> <new>`
-- [ ] 5.5 Write tests for `kanban column move <board> <name> --position`
-- [ ] 5.6 Implement `kanban column move <board> <name> --position`
-- [ ] 5.7 Write tests for `kanban column delete <board> <name>`
-- [ ] 5.8 Implement `kanban column delete <board> <name>`
-- [ ] 5.9 Write tests for `kanban column list <board>`
-- [ ] 5.10 Implement `kanban column list <board>`
-- [ ] 5.11 **Verify**: `npm test` passes all column management tests
+- [x] 5.1 Write tests for `kanban column add <board> <name>`
+- [x] 5.2 Implement `kanban column add <board> <name>`
+- [x] 5.3 Write tests for `kanban column rename <board> <old> <new>`
+- [x] 5.4 Implement `kanban column rename <board> <old> <new>`
+- [x] 5.5 Write tests for `kanban column move <board> <name> --position`
+- [x] 5.6 Implement `kanban column move <board> <name> --position`
+- [x] 5.7 Write tests for `kanban column delete <board> <name>`
+- [x] 5.8 Implement `kanban column delete <board> <name>`
+- [x] 5.9 Write tests for `kanban column list <board>`
+- [x] 5.10 Implement `kanban column list <board>`
+- [x] 5.11 **Verify**: `npm test` passes all column management tests
 
 > **Stage 5 完成标准**: 所有列管理命令测试通过
 
