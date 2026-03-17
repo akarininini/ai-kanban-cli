@@ -8,8 +8,9 @@ description: |
   - Track project progress with a simple file-based system
   - Search and filter tasks
   - Set and track task deadlines
+  - Export boards as images for sharing and archiving
 
-  Trigger when users mention: kanban, task board, project board, cards, columns, backlog, sprint planning, task management, deadlines, due dates, overdue tasks, or want to organize/track work items.
+  Trigger when users mention: kanban, task board, project board, cards, columns, backlog, sprint planning, task management, deadlines, due dates, overdue tasks, export board image, board screenshot, or want to organize/track work items.
 ---
 
 # AI Kanban CLI
@@ -23,6 +24,7 @@ A file-based Kanban CLI tool designed for AI agents. All data is stored as Markd
 - **Zero runtime dependencies**: Bundled as a single executable
 - **Schema validation**: Built-in format validation
 - **Deadline tracking**: Set due dates and filter by deadline status
+- **Image export**: Export boards as PNG/JPEG images for sharing
 
 ## CLI Commands
 
@@ -48,6 +50,21 @@ node kanban.bundle.cjs board delete <name> --json
 
 # Archive a board
 node kanban.bundle.cjs board archive <name> --json
+
+# Export board as image
+node kanban.bundle.cjs board export <name> --image --json
+
+# Export as JPEG with custom path
+node kanban.bundle.cjs board export <name> --image --format jpeg --output ./board.jpg --json
+
+# Export with card highlighting
+node kanban.bundle.cjs board export <name> --image --highlight <card-id-1> <card-id-2> --json
+
+# List generated images
+node kanban.bundle.cjs board images --json
+
+# Clean up old images
+node kanban.bundle.cjs board images --cleanup --days 7 --json
 ```
 
 ### Column Management
@@ -145,16 +162,20 @@ node kanban.bundle.cjs schema export --format json
 ## Storage Structure
 
 ```
-~/.kanban/boards/
-└── my-project/
-    ├── .kanban.yaml          # Board metadata
-    ├── Backlog/
-    │   ├── abc123.md
-    │   └── def456.md
-    ├── In Progress/
-    │   └── ghi789.md
-    └── Done/
-        └── jkl012.md
+~/.kanban/
+├── boards/
+│   └── my-project/
+│       ├── .kanban.yaml          # Board metadata
+│       ├── Backlog/
+│       │   ├── abc123.md
+│       │   └── def456.md
+│       ├── In Progress/
+│       │   └── ghi789.md
+│       └── Done/
+│           └── jkl012.md
+└── images/                       # Generated board images
+    ├── my-project-2024-03-17T10-30-00.png
+    └── my-project-2024-03-17T14-20-00.jpg
 ```
 
 ## Card File Format
@@ -199,6 +220,8 @@ The `dueDate` field is optional and uses ISO-8601 date format (YYYY-MM-DD).
 4. **Regular validation** - run `schema validate --all` periodically
 5. **Set deadlines** for time-sensitive tasks using `--due YYYY-MM-DD`
 6. **Review overdue tasks** regularly with `card list --overdue`
+7. **Export board images** for sharing status updates with team members
+8. **Clean up old images** periodically with `board images --cleanup`
 
 ## Common Workflows
 
@@ -238,4 +261,31 @@ node kanban.bundle.cjs card list my-project --overdue --json
 
 # List tasks due in next 7 days
 node kanban.bundle.cjs card list my-project --due-soon --days 7 --json
+```
+
+### Image Export
+```bash
+# Export board as PNG image
+node kanban.bundle.cjs board export my-project --image --json
+
+# Export as JPEG with quality setting
+node kanban.bundle.cjs board export my-project --image --format jpeg --quality 90 --json
+
+# Export to custom path and open
+node kanban.bundle.cjs board export my-project --image --output ./sprint-board.png --open --json
+
+# Highlight specific cards (e.g., blocked items)
+node kanban.bundle.cjs board export my-project --image --highlight abc123 def456 --json
+
+# Export only overdue cards
+node kanban.bundle.cjs board export my-project --image --overdue --json
+
+# List all generated images
+node kanban.bundle.cjs board images --json
+
+# List images for specific board
+node kanban.bundle.cjs board images --board my-project --json
+
+# Clean up images older than 7 days
+node kanban.bundle.cjs board images --cleanup --days 7 --json
 ```
