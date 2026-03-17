@@ -1,0 +1,216 @@
+import { readdirSync, rmSync, existsSync } from 'fs';
+import { join } from 'path';
+import { boardExists, readBoardMetadata, writeCard as writeCardStorage, readCard as readCardStorage, cardExists as cardExistsStorage, listCards as listCardsStorage } from '../storage/index.js';
+import { getBoardPath, getCardPath } from '../storage/path.js';
+import type { Card, CardFrontmatter } from '../types/index.js';
+import { generateCardId } from '../utils/id.js';
+
+/**
+ * Find which column a card belongs to
+ */
+function findCardColumn(boardName: string, cardId: string): string | null {
+  const metadata = readBoardMetadata(boardName);
+
+  for (const col of metadata.columns) {
+    if (cardExistsStorage(boardName, col.name, cardId)) {
+      return col.name;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Add a new card to a board
+ */
+export function addCard(
+  boardName: string,
+  columnName: string,
+  title: string,
+  content: string = '',
+  tags: string[] = []
+): Card {
+  if (!boardExists(boardName)) {
+    throw new Error(`Board '${boardName}' not found`);
+  }
+
+  const metadata = readBoardMetadata(boardName);
+  if (!metadata.columns.some(c => c.name === columnName)) {
+    throw new Error(`Column '${columnName}' not found`);
+  }
+
+  const now = new Date().toISOString();
+  const card: Card = {
+    id: generateCardId(),
+    title,
+    created: now,
+    updated: now,
+    tags,
+    column: columnName,
+    content,
+    path: '',
+  };
+
+  writeCardStorage(boardName, card);
+
+  return readCardStorage(boardName, columnName, card.id);
+}
+
+/**
+ * Show a card's details
+ */
+export function showCard(boardName: string, cardId: string): Card {
+  if (!boardExists(boardName)) {
+    throw new Error(`Board '${boardName}' not found`);
+  }
+
+  const columnName = findCardColumn(boardName, cardId);
+  if (!columnName) {
+    throw new Error(`Card '${cardId}' not found`);
+  }
+
+  return readCardStorage(boardName, columnName, cardId);
+}
+
+/**
+ * Edit a card
+ */
+export function editCard(
+  boardName: string,
+  cardId: string,
+  updates: Partial<Pick<Card, 'title' | 'content' | 'tags'>>
+): Card {
+  if (!boardExists(boardName)) {
+    throw new Error(`Board '${boardName}' not found`);
+  }
+
+  const columnName = findCardColumn(boardName, cardId);
+  if (!columnName) {
+    throw new Error(`Card '${cardId}' not found`);
+  }
+
+  const card = readCardStorage(boardName, columnName, cardId);
+
+  const updatedCard: Card = {
+    ...card,
+    title: updates.title ?? card.title,
+    content: updates.content ?? card.content,
+    tags: updates.tags ?? card.tags,
+    updated: new Date().toISOString(),
+  };
+
+  writeCardStorage(boardName, updatedCard);
+
+  return readCardStorage(boardName, columnName, cardId);
+}
+
+/**
+ * Move a card to a different column
+ */
+export function moveCard(boardName: string, cardId: string, targetColumn: string): Card {
+  if (!boardExists(boardName)) {
+    throw new Error(`Board '${boardName}' not found`);
+  }
+
+  const metadata = readBoardMetadata(boardName);
+  if (!metadata.columns.some(c => c.name === targetColumn)) {
+    throw new Error(`Column '${targetColumn}' not found`);
+  }
+
+  const sourceColumn = findCardColumn(boardName, cardId);
+  if (!sourceColumn) {
+    throw new Error(`Card '${cardId}' not found`);
+  }
+
+  if (sourceColumn === targetColumn) {
+    return readCardStorage(boardName, sourceColumn, cardId);
+  }
+
+  const card = readCardStorage(boardName, sourceColumn, cardId);
+  const oldPath = getCardPath(boardName, sourceColumn, cardId);
+
+  // Update card with new column
+  const updatedCard: Card = {
+    ...card,
+    column: targetColumn,
+    updated: new Date().toISOString(),
+  };
+
+  // Write to new location
+  writeCardStorage(boardName, updatedCard);
+
+  // Delete from old location
+  if (existsSync(oldPath)) {
+    rmSync(oldPath);
+  }
+
+  return readCardStorage(boardName, targetColumn, cardId);
+}
+
+/**
+ * Delete a card
+ */
+export function deleteCard(boardName: string, cardId: string): void {
+  if (!boardExists(boardName)) {
+    throw new Error(`Board '${boardName}' not found`);
+  }
+
+  const columnName = findCardColumn(boardName, cardId);
+  if (!columnName) {
+    throw new Error(`Card '${cardId}' not found`);
+  }
+
+  const cardPath = getCardPath(boardName, columnName, cardId);
+  if (existsSync(cardPath)) {
+    rmSync(cardPath);
+  }
+}
+
+/**
+ * List cards with optional filters
+ */
+export function listCards(
+  boardName: string,
+  options?: { column?: string; tag?: string }
+): Card[] {
+  if (!boardExists(boardName)) {
+    throw new Error(`Board '${boardName}' not found`);
+  }
+
+  const metadata = readBoardMetadata(boardName);
+  let allCards: Card[] = [];
+
+  const columnsToList = options?.column
+    ? [options.column]
+    : metadata.columns.map(c => c.name);
+
+  for (const colName of columnsToList) {
+    if (metadata.columns.some(c => c.name === colName)) {
+      const cards = listCardsStorage(boardName, colName);
+      allCards = allCards.concat(cards);
+    }
+  }
+
+  if (options?.tag) {
+    allCards = allCards.filter(card => card.tags.includes(options.tag));
+  }
+
+  return allCards;
+}
+
+/**
+ * Search cards by keyword in title and content
+ */
+export function searchCards(boardName: string, keyword: string): Card[] {
+  if (!boardExists(boardName)) {
+    throw new Error(`Board '${boardName}' not found`);
+  }
+
+  const allCards = listCards(boardName);
+  const lowerKeyword = keyword.toLowerCase();
+
+  return allCards.filter(card =>
+    card.title.toLowerCase().includes(lowerKeyword) ||
+    card.content.toLowerCase().includes(lowerKeyword)
+  );
+}

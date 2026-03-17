@@ -88,21 +88,21 @@
 
 ## 6. Card Management Commands
 
-- [ ] 6.1 Write tests for `kanban card add <board> <column> <title>`
-- [ ] 6.2 Implement `kanban card add <board> <column> <title>`
-- [ ] 6.3 Write tests for `kanban card show <board> <id>`
-- [ ] 6.4 Implement `kanban card show <board> <id>`
-- [ ] 6.5 Write tests for `kanban card edit <board> <id> [options]`
-- [ ] 6.6 Implement `kanban card edit <board> <id> [options]`
-- [ ] 6.7 Write tests for `kanban card move <board> <id> <column>`
-- [ ] 6.8 Implement `kanban card move <board> <id> <column>`
-- [ ] 6.9 Write tests for `kanban card delete <board> <id>`
-- [ ] 6.10 Implement `kanban card delete <board> <id>`
-- [ ] 6.11 Write tests for `kanban card list <board> [options]`
-- [ ] 6.12 Implement `kanban card list <board> [options]`
-- [ ] 6.13 Write tests for `kanban card search <board> <keyword>`
-- [ ] 6.14 Implement `kanban card search <board> <keyword>`
-- [ ] 6.15 **Verify**: `npm test` passes all card management tests
+- [x] 6.1 Write tests for `kanban card add <board> <column> <title>`
+- [x] 6.2 Implement `kanban card add <board> <column> <title>`
+- [x] 6.3 Write tests for `kanban card show <board> <id>`
+- [x] 6.4 Implement `kanban card show <board> <id>`
+- [x] 6.5 Write tests for `kanban card edit <board> <id> [options]`
+- [x] 6.6 Implement `kanban card edit <board> <id> [options]`
+- [x] 6.7 Write tests for `kanban card move <board> <id> <column>`
+- [x] 6.8 Implement `kanban card move <board> <id> <column>`
+- [x] 6.9 Write tests for `kanban card delete <board> <id>`
+- [x] 6.10 Implement `kanban card delete <board> <id>`
+- [x] 6.11 Write tests for `kanban card list <board> [options]`
+- [x] 6.12 Implement `kanban card list <board> [options]`
+- [x] 6.13 Write tests for `kanban card search <board> <keyword>`
+- [x] 6.14 Implement `kanban card search <board> <keyword>`
+- [x] 6.15 **Verify**: `npm test` passes all card management tests
 
 > **Stage 6 完成标准**: 所有卡片管理命令测试通过
 
