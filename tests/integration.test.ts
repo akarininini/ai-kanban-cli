@@ -1,0 +1,128 @@
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { createBoard, listBoards, showBoard, deleteBoard, archiveBoard } from '../src/commands/board.js';
+import { addCard, showCard, editCard, moveCard, deleteCard, listCards, searchCards } from '../src/commands/card.js';
+import { addColumn, renameColumn, moveColumn, deleteColumn, listColumns } from '../src/commands/column.js';
+import { validateBoard, validateAll, exportSchema } from '../src/commands/schema.js';
+import { tmpdir } from 'os';
+import { mkdirSync, rmSync, existsSync } from 'fs';
+import { join } from 'path';
+
+describe('Integration tests', () => {
+  const originalEnv = process.env.KANBAN_HOME;
+  let tempDir: string;
+  let testCounter = 0;
+
+  beforeEach(() => {
+    testCounter++;
+    tempDir = join(tmpdir(), `kanban-integration-test-${Date.now()}-${testCounter}`);
+    mkdirSync(tempDir, { recursive: true });
+    process.env.KANBAN_HOME = tempDir;
+  });
+
+  afterEach(() => {
+    process.env.KANBAN_HOME = originalEnv;
+    if (existsSync(tempDir)) {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  describe('Complete workflow', () => {
+    it('should support full board lifecycle', () => {
+      // Create board
+      const board = createBoard('my-project');
+      expect(board.name).toBe('my-project');
+      expect(board.metadata.columns).toHaveLength(3);
+
+      // Add column
+      const columns = addColumn('my-project', 'Review');
+      expect(columns).toHaveLength(4);
+      expect(columns.some(c => c.name === 'Review')).toBe(true);
+
+      // Add cards
+      const card1 = addCard('my-project', 'Backlog', 'Task 1', 'First task content', ['feature']);
+      expect(card1.title).toBe('Task 1');
+      expect(card1.tags).toContain('feature');
+
+      const card2 = addCard('my-project', 'Backlog', 'Task 2', 'Second task', ['bug', 'urgent']);
+      expect(card2.tags).toEqual(['bug', 'urgent']);
+
+      // Move card
+      const movedCard = moveCard('my-project', card1.id, 'In Progress');
+      expect(movedCard.column).toBe('In Progress');
+
+      // Edit card
+      const editedCard = editCard('my-project', card1.id, { title: 'Updated Task 1' });
+      expect(editedCard.title).toBe('Updated Task 1');
+
+      // List cards
+      const allCards = listCards('my-project');
+      expect(allCards).toHaveLength(2);
+
+      // Search cards
+      const searchResults = searchCards('my-project', 'Task');
+      expect(searchResults).toHaveLength(2);
+
+      // Validate board
+      const validation = validateBoard('my-project');
+      expect(validation.valid).toBe(true);
+
+      // Delete card
+      deleteCard('my-project', card1.id);
+      const remainingCards = listCards('my-project');
+      expect(remainingCards).toHaveLength(1);
+
+      // Archive board
+      const archivePath = archiveBoard('my-project');
+      expect(existsSync(archivePath)).toBe(true);
+
+      // Verify board is gone
+      const boards = listBoards();
+      expect(boards).toHaveLength(0);
+    });
+
+    it('should handle column operations', () => {
+      createBoard('column-test');
+
+      // Rename column
+      const columns = renameColumn('column-test', 'Backlog', 'To Do');
+      expect(columns.some(c => c.name === 'To Do')).toBe(true);
+
+      // Move column
+      const movedColumns = moveColumn('column-test', 'Done', 0);
+      expect(movedColumns[0].name).toBe('Done');
+
+      // Delete column (need to add one first to have more than 1)
+      addColumn('column-test', 'New Column');
+      const afterDelete = deleteColumn('column-test', 'New Column');
+      expect(afterDelete.some(c => c.name === 'New Column')).toBe(false);
+    });
+
+    it('should prevent deleting last column', () => {
+      createBoard('single-column');
+      deleteColumn('single-column', 'In Progress');
+      deleteColumn('single-column', 'Done');
+      expect(() => deleteColumn('single-column', 'Backlog')).toThrow('at least one column');
+    });
+  });
+
+  describe('Schema operations', () => {
+    it('should export schemas', () => {
+      const jsonSchema = exportSchema('json');
+      expect(jsonSchema).toContain('BoardMetadata');
+      expect(jsonSchema).toContain('CardFrontmatter');
+
+      const tsSchema = exportSchema('typescript');
+      expect(tsSchema).toContain('interface BoardMetadata');
+      expect(tsSchema).toContain('interface CardFrontmatter');
+    });
+
+    it('should validate all boards', () => {
+      createBoard('board-1');
+      createBoard('board-2');
+
+      const results = validateAll();
+      expect(results).toHaveLength(2);
+      expect(results.every(r => r.valid)).toBe(true);
+    });
+  });
+});
