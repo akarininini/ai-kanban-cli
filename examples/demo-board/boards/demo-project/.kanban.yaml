@@ -1,0 +1,10 @@
+version: "1.0"
+name: demo-project
+created: 2026-03-17T09:50:05.396Z
+columns:
+  - name: Backlog
+    order: 0
+  - name: In Progress
+    order: 1
+  - name: Done
+    order: 2
