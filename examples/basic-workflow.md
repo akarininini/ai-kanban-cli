@@ -85,6 +85,43 @@ kanban card show my-project <card-id> --json
 kanban schema validate my-project --json
 ```
 
+## Image Export
+
+Export boards as images for sharing and archiving:
+
+```bash
+# Export board as PNG image
+kanban board export my-project --image
+
+# Export as JPEG with custom quality
+kanban board export my-project --image --format jpeg --quality 90
+
+# Export to custom path
+kanban board export my-project --image --output ./my-sprint-board.png
+
+# Highlight specific cards
+kanban board export my-project --image --highlight abc123 def456
+
+# Show only overdue cards
+kanban board export my-project --image --overdue
+
+# Open image after generation
+kanban board export my-project --image --open
+```
+
+### Managing Generated Images
+
+```bash
+# List all generated images
+kanban board images
+
+# List images for specific board
+kanban board images --board my-project
+
+# Clean up images older than 7 days
+kanban board images --cleanup --days 7
+```
+
 ## Example: Sprint Planning
 
 ```bash

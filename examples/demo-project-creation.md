@@ -226,7 +226,51 @@ KANBAN_HOME=examples/demo-board node dist/bin/index.js card move demo-project 6q
 KANBAN_HOME=examples/demo-board node dist/bin/index.js schema validate demo-project --json
 ```
 
-## 10. 设置全局默认位置
+## 10. 导出看板图片
+
+将看板导出为图片，方便分享和归档：
+
+```bash
+# 导出为 PNG 图片
+KANBAN_HOME=examples/demo-board node dist/bin/index.js board export demo-project --image
+```
+
+输出：
+```json
+{
+  "path": "examples/demo-board/images/demo-project-2026-03-17T12-00-00.png",
+  "format": "png",
+  "width": 912,
+  "height": 400,
+  "size": 25000
+}
+```
+
+### 高亮指定卡片
+
+```bash
+# 高亮显示特定卡片
+KANBAN_HOME=examples/demo-board node dist/bin/index.js board export demo-project --image --highlight 6qrsme07 jzvesyp0
+```
+
+### 仅显示逾期卡片
+
+```bash
+# 只显示逾期的卡片（红色高亮）
+KANBAN_HOME=examples/demo-board node dist/bin/index.js board export demo-project --image --overdue
+```
+
+### 列出和管理图片
+
+```bash
+# 列出所有生成的图片
+KANBAN_HOME=examples/demo-board node dist/bin/index.js board images --json
+
+# 清理 7 天前的旧图片
+KANBAN_HOME=examples/demo-board node dist/bin/index.js board images --cleanup --days 7
+```
+
+## 11. 设置全局默认位置
 
 可以设置 `KANBAN_HOME` 环境变量为默认存储位置：
 
