@@ -11,6 +11,8 @@ export interface RenderOptions {
   highlightCardIds?: string[];
   showOnlyOverdue?: boolean;
   maxCardsPerColumn?: number;
+  searchKeyword?: string;
+  noResults?: boolean;
 }
 
 /**
@@ -42,7 +44,7 @@ export function renderBoard(
   ctx.fillRect(0, 0, layout.width, layout.height);
 
   // Draw header
-  drawHeader(ctx, boardName, layout.width);
+  drawHeader(ctx, boardName, layout.width, options.searchKeyword, options.noResults);
 
   // Draw columns
   for (const columnLayout of layout.columns) {
@@ -55,7 +57,7 @@ export function renderBoard(
 /**
  * Draw board header
  */
-function drawHeader(ctx: CanvasRenderingContext2D, boardName: string, width: number): void {
+function drawHeader(ctx: CanvasRenderingContext2D, boardName: string, width: number, searchKeyword?: string, noResults?: boolean): void {
   const { boardPadding, headerHeight, headerFontSize } = DIMENSIONS;
 
   ctx.fillStyle = COLORS.headerText;
@@ -66,6 +68,19 @@ function drawHeader(ctx: CanvasRenderingContext2D, boardName: string, width: num
   const textY = boardPadding + headerHeight / 2;
 
   ctx.fillText(boardName, textX, textY);
+
+  // Draw search keyword subtitle if provided
+  if (searchKeyword) {
+    const subtitleFontSize = 14;
+    ctx.font = `${subtitleFontSize}px ${FONTS.regular}`;
+    ctx.fillStyle = noResults ? COLORS.overdue : COLORS.cardId;
+
+    const subtitle = noResults
+      ? `No results for: "${searchKeyword}"`
+      : `Search: "${searchKeyword}"`;
+    const subtitleWidth = ctx.measureText(subtitle).width;
+    ctx.fillText(subtitle, width - boardPadding - subtitleWidth, textY);
+  }
 }
 
 /**

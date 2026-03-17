@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { createBoard, listBoards, showBoard, deleteBoard, archiveBoard } from '../src/commands/board.js';
-import { addCard, showCard, editCard, moveCard, deleteCard, listCards, searchCards } from '../src/commands/card.js';
+import { createBoard, listBoards, showBoard, deleteBoard, archiveBoard, exportBoardImage } from '../src/commands/board.js';
+import { addCard, showCard, editCard, moveCard, deleteCard, listCards, searchCards, exportSearchImage } from '../src/commands/card.js';
 import { addColumn, renameColumn, moveColumn, deleteColumn, listColumns } from '../src/commands/column.js';
 import { validateBoard, validateAll, exportSchema } from '../src/commands/schema.js';
 import { tmpdir } from 'os';
@@ -123,6 +123,64 @@ describe('Integration tests', () => {
       const results = validateAll();
       expect(results).toHaveLength(2);
       expect(results.every(r => r.valid)).toBe(true);
+    });
+  });
+
+  describe('Image export', () => {
+    it('should export board as image', () => {
+      createBoard('image-test');
+      addCard('image-test', 'Backlog', 'Task 1');
+      addCard('image-test', 'In Progress', 'Task 2');
+
+      const result = exportBoardImage('image-test');
+
+      expect(result.path).toMatch(/\.png$/);
+      expect(existsSync(result.path)).toBe(true);
+      expect(result.format).toBe('png');
+      expect(result.size).toBeGreaterThan(0);
+    });
+
+    it('should export search results as image', () => {
+      createBoard('search-image-test');
+      addCard('search-image-test', 'Backlog', 'Implement login');
+      addCard('search-image-test', 'Backlog', 'Fix checkout bug');
+
+      const result = exportSearchImage('search-image-test', 'login');
+
+      expect(result.path).toMatch(/\.png$/);
+      expect(existsSync(result.path)).toBe(true);
+      expect(result.format).toBe('png');
+    });
+
+    it('should export search results as JPEG', () => {
+      createBoard('search-jpeg-test');
+      addCard('search-jpeg-test', 'Backlog', 'Test card');
+
+      const result = exportSearchImage('search-jpeg-test', 'Test', { format: 'jpeg' });
+
+      expect(result.path).toMatch(/\.(jpg|jpeg)$/);
+      expect(result.format).toBe('jpeg');
+    });
+
+    it('should export search results to custom path', () => {
+      createBoard('search-path-test');
+      addCard('search-path-test', 'Backlog', 'Find me');
+      const customPath = join(tempDir, 'my-search.png');
+
+      const result = exportSearchImage('search-path-test', 'Find', { output: customPath });
+
+      expect(result.path).toBe(customPath);
+      expect(existsSync(customPath)).toBe(true);
+    });
+
+    it('should handle search with no results', () => {
+      createBoard('no-results-test');
+      addCard('no-results-test', 'Backlog', 'Some card');
+
+      const result = exportSearchImage('no-results-test', 'nonexistent');
+
+      expect(existsSync(result.path)).toBe(true);
+      expect(result.size).toBeGreaterThan(0);
     });
   });
 });

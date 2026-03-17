@@ -28,7 +28,8 @@ import {
   deleteCard,
   listCards,
   searchCards,
-  deadlineSummary
+  deadlineSummary,
+  exportSearchImage
 } from '../commands/card.js';
 import {
   validateBoard,
@@ -377,10 +378,36 @@ cardCmd
 cardCmd
   .command('search <board> <keyword>')
   .description('Search cards by keyword')
-  .action((board, keyword) => {
+  .option('--image', 'Generate image output', false)
+  .option('-f, --format <format>', 'Image format (png|jpeg)', 'png')
+  .option('-o, --output <path>', 'Output file path')
+  .option('--open', 'Open image after generation', false)
+  .action((board, keyword, options) => {
     try {
-      const cards = searchCards(board, keyword);
-      output(cards, `Found ${cards.length} card(s) matching '${keyword}'`);
+      if (options.image) {
+        const result = exportSearchImage(board, keyword, {
+          format: options.format,
+          output: options.output,
+        });
+
+        output(result, `Search results for '${keyword}' exported to ${result.path}`);
+
+        // Open image if requested
+        if (options.open) {
+          const { execSync } = require('child_process');
+          const platform = process.platform;
+          if (platform === 'darwin') {
+            execSync(`open "${result.path}"`);
+          } else if (platform === 'win32') {
+            execSync(`start "" "${result.path}"`);
+          } else {
+            execSync(`xdg-open "${result.path}"`);
+          }
+        }
+      } else {
+        const cards = searchCards(board, keyword);
+        output(cards, `Found ${cards.length} card(s) matching '${keyword}'`);
+      }
     } catch (err) {
       handleError(err);
     }

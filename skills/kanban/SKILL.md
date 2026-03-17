@@ -9,8 +9,9 @@ description: |
   - Search and filter tasks
   - Set and track task deadlines
   - Export boards as images for sharing and archiving
+  - Export search results as images
 
-  Trigger when users mention: kanban, task board, project board, cards, columns, backlog, sprint planning, task management, deadlines, due dates, overdue tasks, export board image, board screenshot, or want to organize/track work items.
+  Trigger when users mention: kanban, task board, project board, cards, columns, backlog, sprint planning, task management, deadlines, due dates, overdue tasks, export board image, board screenshot, board/kanban search image, or want to organize/track work items.
 ---
 
 # AI Kanban CLI
@@ -141,6 +142,18 @@ node kanban.bundle.cjs card list <board> --sort deadline --json
 
 # Search cards by keyword
 node kanban.bundle.cjs card search <board> <keyword> --json
+
+# Search and export results as image
+node kanban.bundle.cjs card search <board> <keyword> --image --json
+
+# Search with JPEG format
+node kanban.bundle.cjs card search <board> <keyword> --image --format jpeg --json
+
+# Search with custom output path
+node kanban.bundle.cjs card search <board> <keyword> --image --output ./search.png --json
+
+# Search and open image after generation
+node kanban.bundle.cjs card search <board> <keyword> --image --open --json
 
 # Show deadline summary
 node kanban.bundle.cjs card deadline <board> --json
@@ -288,4 +301,19 @@ node kanban.bundle.cjs board images --board my-project --json
 
 # Clean up images older than 7 days
 node kanban.bundle.cjs board images --cleanup --days 7 --json
+```
+
+### Search Image Export
+```bash
+# Export search results as image (shows board with matched cards highlighted)
+node kanban.bundle.cjs card search my-project "login" --image --json
+
+# Export search results as JPEG
+node kanban.bundle.cjs card search my-project "bug" --image --format jpeg --json
+
+# Export search results to custom path
+node kanban.bundle.cjs card search my-project "urgent" --image --output ./urgent-tasks.png --json
+
+# Export and open image
+node kanban.bundle.cjs card search my-project "deadline" --image --open --json
 ```

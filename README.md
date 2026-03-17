@@ -91,6 +91,16 @@ kanban card move <board> <id> <column>      # 移动卡片
 kanban card delete <board> <id>             # 删除卡片
 kanban card list <board> [options]          # 列出卡片
 kanban card search <board> <keyword>        # 搜索卡片
+kanban card search <board> <keyword> --image # 导出搜索结果图片
+```
+
+### 搜索图片导出
+
+```bash
+kanban card search <board> <keyword> --image                      # 导出搜索结果为 PNG
+kanban card search <board> <keyword> --image --format jpeg        # 导出为 JPEG
+kanban card search <board> <keyword> --image --output ./search.png # 自定义输出路径
+kanban card search <board> <keyword> --image --open               # 导出并打开
 ```
 
 ### Schema 验证
