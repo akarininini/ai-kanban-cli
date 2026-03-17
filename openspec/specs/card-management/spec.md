@@ -18,6 +18,10 @@ The system SHALL allow creating a new card in a specified column.
 - **WHEN** user pipes content to `kanban card add <board> <column> "<title>" --stdin`
 - **THEN** system reads description from stdin
 
+#### Scenario: Create card with deadline
+- **WHEN** user runs `kanban card add <board> <column> "<title>" --due 2024-03-15`
+- **THEN** system creates card with `dueDate` field set to specified date
+
 ### Requirement: Read card details
 
 The system SHALL allow viewing a specific card's content.
@@ -87,6 +91,18 @@ The system SHALL allow listing cards with filtering options.
 #### Scenario: Filter cards by tag
 - **WHEN** user runs `kanban card list <board> --tag "urgent"`
 - **THEN** system displays only cards with the specified tag
+
+#### Scenario: Filter overdue cards
+- **WHEN** user runs `kanban card list <board> --overdue`
+- **THEN** system displays only cards where `dueDate < today`
+
+#### Scenario: Filter cards due soon
+- **WHEN** user runs `kanban card list <board> --due-soon`
+- **THEN** system displays only cards with deadline within 3 days
+
+#### Scenario: Sort cards by deadline
+- **WHEN** user runs `kanban card list <board> --sort deadline`
+- **THEN** system displays cards sorted by `dueDate` (earliest first, no deadline last)
 
 ### Requirement: Search cards
 
