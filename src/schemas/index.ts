@@ -19,6 +19,15 @@ export const ColumnDefinitionSchema = z.object({
 });
 
 /**
+ * Schema for image configuration
+ */
+export const ImageConfigSchema = z.object({
+  dir: z.string().optional(), // Custom image output directory
+  format: z.enum(['png', 'jpeg']).optional(), // Default image format
+  retention: z.number().int().positive().optional(), // Retention days for cleanup
+});
+
+/**
  * Schema for board metadata (.kanban.yaml)
  */
 export const BoardMetadataSchema = z.object({
@@ -26,6 +35,7 @@ export const BoardMetadataSchema = z.object({
   name: z.string().min(1, 'Board name is required'),
   created: z.string().regex(iso8601Regex, 'Created must be a valid ISO-8601 timestamp'),
   columns: z.array(ColumnDefinitionSchema).min(1, 'At least one column is required'),
+  image: ImageConfigSchema.optional(), // Image export configuration
 });
 
 /**

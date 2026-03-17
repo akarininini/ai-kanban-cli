@@ -11,6 +11,15 @@ export interface ColumnDefinition {
 }
 
 /**
+ * Image export configuration
+ */
+export interface ImageConfig {
+  dir?: string; // Custom image output directory
+  format?: 'png' | 'jpeg'; // Default image format
+  retention?: number; // Retention days for cleanup
+}
+
+/**
  * Board metadata stored in .kanban.yaml
  */
 export interface BoardMetadata {
@@ -18,6 +27,7 @@ export interface BoardMetadata {
   name: string;
   created: string; // ISO-8601 timestamp
   columns: ColumnDefinition[];
+  image?: ImageConfig; // Image export configuration
 }
 
 /**

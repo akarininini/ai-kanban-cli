@@ -8,7 +8,10 @@ import {
   listBoards,
   showBoard,
   deleteBoard,
-  archiveBoard
+  archiveBoard,
+  exportBoardImage,
+  listBoardImages,
+  cleanupBoardImages
 } from '../commands/board.js';
 import {
   addColumn,
@@ -115,6 +118,82 @@ boardCmd
       handleError(err);
     }
   });
+
+boardCmd
+  .command('export <name>')
+  .description('Export board as image')
+  .option('--image', 'Generate image output', false)
+  .option('-f, --format <format>', 'Image format (png|jpeg)', 'png')
+  .option('-q, --quality <number>', 'JPEG quality (1-100)', parseInt)
+  .option('-o, --output <path>', 'Output file path')
+  .option('--open', 'Open image after generation', false)
+  .option('--highlight <ids...>', 'Card IDs to highlight')
+  .option('--overdue', 'Show only overdue cards', false)
+  .action((name, options) => {
+    try {
+      if (!options.image) {
+        throw new Error('Please specify --image to export as image');
+      }
+
+      const result = exportBoardImage(name, {
+        format: options.format,
+        quality: options.quality,
+        output: options.output,
+        highlight: options.highlight,
+        overdue: options.overdue,
+      });
+
+      output(result, `Board '${name}' exported to ${result.path}`);
+
+      // Open image if requested
+      if (options.open) {
+        const { execSync } = require('child_process');
+        const platform = process.platform;
+        if (platform === 'darwin') {
+          execSync(`open "${result.path}"`);
+        } else if (platform === 'win32') {
+          execSync(`start "" "${result.path}"`);
+        } else {
+          execSync(`xdg-open "${result.path}"`);
+        }
+      }
+    } catch (err) {
+      handleError(err);
+    }
+  });
+
+boardCmd
+  .command('images')
+  .description('List or manage generated board images')
+  .option('-b, --board <name>', 'Filter by board name')
+  .option('--cleanup', 'Remove old images')
+  .option('--days <number>', 'Retention days for cleanup', parseInt)
+  .action((options) => {
+    try {
+      if (options.cleanup) {
+        const result = cleanupBoardImages(options.days);
+        output(result, `Cleaned up ${result.removed} image(s), freed ${formatSize(result.totalSize)}`);
+      } else {
+        const images = listBoardImages(options.board);
+        const formattedImages = images.map(img => ({
+          filename: img.filename,
+          board: img.boardName,
+          created: img.createdAt.toISOString(),
+          size: formatSize(img.size),
+          path: img.path,
+        }));
+        output(formattedImages, `Found ${images.length} image(s)`);
+      }
+    } catch (err) {
+      handleError(err);
+    }
+  });
+
+function formatSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
 
 // Column commands
 const columnCmd = program.command('column').description('Manage board columns');

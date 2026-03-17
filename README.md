@@ -53,6 +53,22 @@ kanban board list                    # 列出所有看板
 kanban board show <name>             # 查看看板详情
 kanban board delete <name>           # 删除看板
 kanban board archive <name>          # 归档看板
+kanban board export <name> --image   # 导出看板图片
+kanban board images                  # 列出生成的图片
+```
+
+### 图片导出
+
+```bash
+kanban board export <board> --image                      # 导出为 PNG
+kanban board export <board> --image --format jpeg        # 导出为 JPEG
+kanban board export <board> --image --output ./board.png # 自定义输出路径
+kanban board export <board> --image --open               # 导出并打开
+kanban board export <board> --image --highlight id1 id2  # 高亮指定卡片
+kanban board export <board> --image --overdue            # 仅显示逾期卡片
+kanban board images                                     # 列出所有图片
+kanban board images --board <name>                      # 按看板筛选
+kanban board images --cleanup --days 7                  # 清理旧图片
 ```
 
 ### Column 管理
