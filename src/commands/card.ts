@@ -192,7 +192,7 @@ export function listCards(
   }
 
   if (options?.tag) {
-    allCards = allCards.filter(card => card.tags.includes(options.tag));
+    allCards = allCards.filter(card => options.tag && card.tags.includes(options.tag));
   }
 
   return allCards;

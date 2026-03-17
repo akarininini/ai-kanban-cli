@@ -1,11 +1,10 @@
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
-import { boardExists, readBoardMetadata, listBoards } from '../storage/index.js';
+import { boardExists, listBoards } from '../storage/index.js';
 import { getBoardPath } from '../storage/path.js';
 import { BoardMetadataSchema, CardFrontmatterSchema } from '../schemas/index.js';
 import { parse as parseYaml } from 'yaml';
 import matter from 'gray-matter';
-import { zodToJsonSchema } from 'zod-to-json-schema';
 
 export interface ValidationResult {
   boardName: string;
@@ -32,10 +31,10 @@ export function validateBoard(boardName: string): ValidationResult {
     const metadata = parseYaml(yamlContent);
 
     const result = BoardMetadataSchema.safeParse(metadata);
-    if (!result.success) {
-      errors.push(`Board metadata: ${result.error.message}`);
-    } else {
+    if (result.success) {
       metadataValid = true;
+    } else {
+      errors.push(`Board metadata: ${result.error.message}`);
     }
   } catch (err) {
     errors.push(`Board metadata: ${err instanceof Error ? err.message : 'Unknown error'}`);
@@ -44,7 +43,7 @@ export function validateBoard(boardName: string): ValidationResult {
   // Only validate cards if metadata is valid
   if (metadataValid) {
     const boardPath = getBoardPath(boardName);
-    const metadata = readBoardMetadata(boardName);
+    const metadata = parseYaml(readFileSync(join(boardPath, '.kanban.yaml'), 'utf-8'));
 
     for (const column of metadata.columns) {
       const columnPath = join(boardPath, column.name);
@@ -55,22 +54,22 @@ export function validateBoard(boardName: string): ValidationResult {
           if (entry.isFile() && entry.name.endsWith('.md')) {
             const cardPath = join(columnPath, entry.name);
             try {
-              const content = readFileSync(cardPath, 'utf-8');
-              const { data } = matter(content);
+            const content = readFileSync(cardPath, 'utf-8');
+            const { data } = matter(content);
 
-              const result = CardFrontmatterSchema.safeParse(data);
-              if (!result.success) {
-                errors.push(`Card ${entry.name}: ${result.error.message}`);
-              }
-            } catch (err) {
-              errors.push(`Card ${entry.name}: ${err instanceof Error ? err.message : 'Parse error'}`);
+            const result = CardFrontmatterSchema.safeParse(data);
+            if (!result.success) {
+              errors.push(`Card ${entry.name}: ${result.error.message}`);
             }
+          } catch (err) {
+            errors.push(`Card ${entry.name}: ${err instanceof Error ? err.message : 'Parse error'}`);
           }
         }
-      } catch {
-        // Column directory doesn't exist, skip
       }
+    } catch {
+      // Column directory doesn't exist, skip
     }
+  }
   }
 
   return {
@@ -94,8 +93,38 @@ export function validateAll(): ValidationResult[] {
 export function exportSchema(format: 'json' | 'typescript'): string {
   if (format === 'json') {
     const jsonSchemas = {
-      BoardMetadata: zodToJsonSchema(BoardMetadataSchema),
-      CardFrontmatter: zodToJsonSchema(CardFrontmatterSchema),
+      BoardMetadata: {
+        type: 'object',
+        properties: {
+          version: { type: 'string' },
+          name: { type: 'string' },
+          created: { type: 'string' },
+          columns: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                name: { type: 'string' },
+                order: { type: 'number' },
+              },
+              required: ['name', 'order'],
+            },
+          },
+        },
+        required: ['version', 'name', 'created', 'columns'],
+      },
+      CardFrontmatter: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', pattern: '^[a-z0-9]{8}$' },
+          title: { type: 'string' },
+          created: { type: 'string' },
+          updated: { type: 'string' },
+          tags: { type: 'array', items: { type: 'string' } },
+          column: { type: 'string' },
+        },
+        required: ['id', 'title', 'created', 'updated', 'tags', 'column'],
+      },
     };
     return JSON.stringify(jsonSchemas, null, 2);
   }

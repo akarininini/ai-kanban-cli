@@ -126,17 +126,17 @@
 
 ## 8. CLI Infrastructure
 
-- [ ] 8.1 Write tests for Commander.js program structure
-- [ ] 8.2 Set up Commander.js program structure
-- [ ] 8.3 Write tests for global options (--json, --verbose, --help)
-- [ ] 8.4 Implement global options (--json, --verbose, --help)
-- [ ] 8.5 Write tests for error handling and exit codes
-- [ ] 8.6 Implement error handling and exit codes
-- [ ] 8.7 Write tests for shell completion generation
-- [ ] 8.8 Implement shell completion generation
-- [ ] 8.9 Write tests for interactive mode support
-- [ ] 8.10 Add interactive mode support
-- [ ] 8.11 **Verify**: `npm test` passes all CLI infrastructure tests
+- [x] 8.1 Write tests for Commander.js program structure
+- [x] 8.2 Set up Commander.js program structure
+- [x] 8.3 Write tests for global options (--json, --verbose, --help)
+- [x] 8.4 Implement global options (--json, --verbose, --help)
+- [x] 8.5 Write tests for error handling and exit codes
+- [x] 8.6 Implement error handling and exit codes
+- [x] 8.7 Write tests for shell completion generation
+- [x] 8.8 Implement shell completion generation
+- [x] 8.9 Write tests for interactive mode support
+- [x] 8.10 Add interactive mode support
+- [x] 8.11 **Verify**: `npm test` passes all CLI infrastructure tests
 
 > **Stage 8 完成标准**: 所有 CLI 基础设施测试通过
 

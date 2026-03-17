@@ -1,6 +1,336 @@
 #!/usr/bin/env node
 // AI Kanban CLI - CLI entry point
 
+import { Command } from 'commander';
 import { VERSION } from '../index.js';
+import {
+  createBoard,
+  listBoards,
+  showBoard,
+  deleteBoard,
+  archiveBoard
+} from '../commands/board.js';
+import {
+  addColumn,
+  renameColumn,
+  moveColumn,
+  deleteColumn,
+  listColumns
+} from '../commands/column.js';
+import {
+  addCard,
+  showCard,
+  editCard,
+  moveCard,
+  deleteCard,
+  listCards,
+  searchCards
+} from '../commands/card.js';
+import {
+  validateBoard,
+  validateAll,
+  exportSchema
+} from '../commands/schema.js';
 
-console.log(`AI Kanban CLI v${VERSION}`);
+const program = new Command();
+
+// Global state for JSON output
+let jsonOutput = false;
+
+program
+  .name('kanban')
+  .description('A file-based Kanban CLI tool designed for AI agents')
+  .version(VERSION)
+  .option('--json', 'Output in JSON format', false)
+  .option('-v, --verbose', 'Enable verbose output', false)
+  .hook('preAction', (thisCommand) => {
+    jsonOutput = thisCommand.opts().json;
+  });
+
+// Board commands
+const boardCmd = program.command('board').description('Manage kanban boards');
+
+boardCmd
+  .command('create <name>')
+  .description('Create a new board')
+  .option('-c, --columns <columns...>', 'Custom column names')
+  .action((name, options) => {
+    try {
+      const columns = options.columns?.map((col: string, idx: number) => ({
+        name: col,
+        order: idx
+      }));
+      const board = createBoard(name, columns);
+      output(board, `Board '${name}' created successfully`);
+    } catch (err) {
+      handleError(err);
+    }
+  });
+
+boardCmd
+  .command('list')
+  .description('List all boards')
+  .action(() => {
+    try {
+      const boards = listBoards();
+      output(boards, boards.length === 0 ? 'No boards found' : `Found ${boards.length} board(s)`);
+    } catch (err) {
+      handleError(err);
+    }
+  });
+
+boardCmd
+  .command('show <name>')
+  .description('Show board details')
+  .action((name) => {
+    try {
+      const board = showBoard(name);
+      output(board, `Board: ${name}`);
+    } catch (err) {
+      handleError(err);
+    }
+  });
+
+boardCmd
+  .command('delete <name>')
+  .description('Delete a board')
+  .action((name) => {
+    try {
+      deleteBoard(name);
+      output({ success: true }, `Board '${name}' deleted`);
+    } catch (err) {
+      handleError(err);
+    }
+  });
+
+boardCmd
+  .command('archive <name>')
+  .description('Archive a board')
+  .action((name) => {
+    try {
+      const archivePath = archiveBoard(name);
+      output({ archivePath }, `Board '${name}' archived to ${archivePath}`);
+    } catch (err) {
+      handleError(err);
+    }
+  });
+
+// Column commands
+const columnCmd = program.command('column').description('Manage board columns');
+
+columnCmd
+  .command('add <board> <name>')
+  .description('Add a new column to a board')
+  .action((board, name) => {
+    try {
+      const columns = addColumn(board, name);
+      output(columns, `Column '${name}' added to board '${board}'`);
+    } catch (err) {
+      handleError(err);
+    }
+  });
+
+columnCmd
+  .command('rename <board> <old> <new>')
+  .description('Rename a column')
+  .action((board, oldName, newName) => {
+    try {
+      const columns = renameColumn(board, oldName, newName);
+      output(columns, `Column renamed from '${oldName}' to '${newName}'`);
+    } catch (err) {
+      handleError(err);
+    }
+  });
+
+columnCmd
+  .command('move <board> <name>')
+  .description('Move a column to a new position')
+  .option('-p, --position <number>', 'New position', parseInt)
+  .action((board, name, options) => {
+    try {
+      const columns = moveColumn(board, name, options.position ?? 0);
+      output(columns, `Column '${name}' moved`);
+    } catch (err) {
+      handleError(err);
+    }
+  });
+
+columnCmd
+  .command('delete <board> <name>')
+  .description('Delete a column')
+  .action((board, name) => {
+    try {
+      const columns = deleteColumn(board, name);
+      output(columns, `Column '${name}' deleted`);
+    } catch (err) {
+      handleError(err);
+    }
+  });
+
+columnCmd
+  .command('list <board>')
+  .description('List columns in a board')
+  .action((board) => {
+    try {
+      const columns = listColumns(board);
+      output(columns, `Columns in '${board}'`);
+    } catch (err) {
+      handleError(err);
+    }
+  });
+
+// Card commands
+const cardCmd = program.command('card').description('Manage cards');
+
+cardCmd
+  .command('add <board> <column> <title>')
+  .description('Create a new card')
+  .option('-c, --content <content>', 'Card content/description')
+  .option('-t, --tags <tags...>', 'Tags for the card')
+  .action((board, column, title, options) => {
+    try {
+      const card = addCard(board, column, title, options.content ?? '', options.tags ?? []);
+      output(card, `Card '${card.id}' created`);
+    } catch (err) {
+      handleError(err);
+    }
+  });
+
+cardCmd
+  .command('show <board> <id>')
+  .description('Show card details')
+  .action((board, id) => {
+    try {
+      const card = showCard(board, id);
+      output(card, `Card: ${card.title}`);
+    } catch (err) {
+      handleError(err);
+    }
+  });
+
+cardCmd
+  .command('edit <board> <id>')
+  .description('Edit a card')
+  .option('--title <title>', 'New title')
+  .option('--content <content>', 'New content')
+  .option('--tags <tags...>', 'New tags')
+  .action((board, id, options) => {
+    try {
+      const updates: { title?: string; content?: string; tags?: string[] } = {};
+      if (options.title) updates.title = options.title;
+      if (options.content) updates.content = options.content;
+      if (options.tags) updates.tags = options.tags;
+
+      const card = editCard(board, id, updates);
+      output(card, `Card '${id}' updated`);
+    } catch (err) {
+      handleError(err);
+    }
+  });
+
+cardCmd
+  .command('move <board> <id> <column>')
+  .description('Move a card to a different column')
+  .action((board, id, column) => {
+    try {
+      const card = moveCard(board, id, column);
+      output(card, `Card '${id}' moved to '${column}'`);
+    } catch (err) {
+      handleError(err);
+    }
+  });
+
+cardCmd
+  .command('delete <board> <id>')
+  .description('Delete a card')
+  .action((board, id) => {
+    try {
+      deleteCard(board, id);
+      output({ success: true }, `Card '${id}' deleted`);
+    } catch (err) {
+      handleError(err);
+    }
+  });
+
+cardCmd
+  .command('list <board>')
+  .description('List cards in a board')
+  .option('-c, --column <column>', 'Filter by column')
+  .option('-t, --tag <tag>', 'Filter by tag')
+  .action((board, options) => {
+    try {
+      const cards = listCards(board, {
+        column: options.column,
+        tag: options.tag
+      });
+      output(cards, `Found ${cards.length} card(s)`);
+    } catch (err) {
+      handleError(err);
+    }
+  });
+
+cardCmd
+  .command('search <board> <keyword>')
+  .description('Search cards by keyword')
+  .action((board, keyword) => {
+    try {
+      const cards = searchCards(board, keyword);
+      output(cards, `Found ${cards.length} card(s) matching '${keyword}'`);
+    } catch (err) {
+      handleError(err);
+    }
+  });
+
+// Schema commands
+const schemaCmd = program.command('schema').description('Validate and export schemas');
+
+schemaCmd
+  .command('validate [board]')
+  .description('Validate board structure')
+  .option('-a, --all', 'Validate all boards')
+  .action((board, options) => {
+    try {
+      if (options.all || !board) {
+        const results = validateAll();
+        output(results, `Validated ${results.length} board(s)`);
+      } else {
+        const result = validateBoard(board);
+        output(result, result.valid ? `Board '${board}' is valid` : `Board '${board}' has errors`);
+      }
+    } catch (err) {
+      handleError(err);
+    }
+  });
+
+schemaCmd
+  .command('export')
+  .description('Export schema definitions')
+  .option('-f, --format <format>', 'Output format (json|typescript)', 'json')
+  .action((options) => {
+    try {
+      const schema = exportSchema(options.format);
+      console.log(schema);
+    } catch (err) {
+      handleError(err);
+    }
+  });
+
+// Helper functions
+function output(data: unknown, message: string): void {
+  if (jsonOutput) {
+    console.log(JSON.stringify(data, null, 2));
+  } else {
+    console.log(message);
+    if (typeof data === 'object' && data !== null) {
+      console.log(JSON.stringify(data, null, 2));
+    }
+  }
+}
+
+function handleError(err: unknown): never {
+  const message = err instanceof Error ? err.message : 'Unknown error';
+  console.error(`Error: ${message}`);
+  process.exit(1);
+}
+
+program.parse();
