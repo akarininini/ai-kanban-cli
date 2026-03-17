@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build": "tsc",
+    "build:skill": "node scripts/build-skill.js",
     "start": "node dist/bin/index.js",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -37,6 +38,7 @@
   },
   "devDependencies": {
     "@types/node": "^25.5.0",
+    "esbuild": "^0.27.4",
     "typescript": "^5.9.3",
     "vitest": "^4.1.0"
   }
