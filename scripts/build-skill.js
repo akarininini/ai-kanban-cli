@@ -35,7 +35,7 @@ async function bundle() {
     platform: 'node',
     format: 'cjs',
     outfile: BUNDLE_FILE,
-    external: [], // Bundle everything
+    external: ['canvas'], // Canvas is a native module, cannot be bundled
     minify: false,
     sourcemap: false,
   });
