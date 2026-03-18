@@ -56,9 +56,9 @@ export const DIMENSIONS = {
 } as const;
 
 export const FONTS = {
-  regular: 'sans-serif',
-  bold: 'sans-serif',
-  mono: 'monospace',
+  regular: 'KanbanFont, sans-serif',
+  bold: 'KanbanFont, sans-serif',
+  mono: 'KanbanFont, monospace',
 } as const;
 
 /**

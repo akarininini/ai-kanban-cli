@@ -1,9 +1,16 @@
 /**
  * Board canvas rendering logic
+ * Uses CanvasKit native Skia API for proper text rendering
  */
 
-import { createCanvas, type EmulatedCanvas2D } from './canvaskit.js';
-import { COLORS, DIMENSIONS, FONTS, getColumnColor } from './styles.js';
+import {
+  getCanvasKit,
+  getTypeface,
+  createSurface,
+  surfaceToBuffer,
+  measureTextWidth,
+} from './canvaskit.js';
+import { COLORS, DIMENSIONS, getColumnColor } from './styles.js';
 import { calculateBoardLayout, BoardLayout, CardLayout } from './layouts.js';
 import type { Card } from '../types/index.js';
 
@@ -15,122 +22,203 @@ export interface RenderOptions {
   noResults?: boolean;
 }
 
+export interface RenderResult {
+  width: number;
+  height: number;
+  toBuffer(): Buffer;
+}
+
 /**
- * Render a board to a canvas
+ * Render a board using CanvasKit native API
  */
 export function renderBoard(
   boardName: string,
   columns: Array<{ name: string; order: number; cards: Card[] }>,
   options: RenderOptions = {}
-): EmulatedCanvas2D {
+): RenderResult {
+  const ck = getCanvasKit();
+  const typeface = getTypeface();
+
   // Create a temporary context for measurements
-  const tempCanvas = createCanvas(1, 1);
-  const tempCtx = tempCanvas.getContext('2d');
+  const tempSurface = ck.MakeSurface(1, 1);
+  const tempCanvas = tempSurface.getCanvas();
 
-  // Calculate layout
+  // Calculate layout using temp canvas for text measurements
   const highlightSet = new Set(options.highlightCardIds || []);
-  const layout = calculateBoardLayout(tempCtx, boardName, columns, {
-    highlightCardIds: highlightSet,
-    showOnlyOverdue: options.showOnlyOverdue,
-    maxCardsPerColumn: options.maxCardsPerColumn,
-  });
+  const layout = calculateBoardLayoutNative(
+    tempCanvas,
+    typeface,
+    boardName,
+    columns,
+    {
+      highlightCardIds: highlightSet,
+      showOnlyOverdue: options.showOnlyOverdue,
+      maxCardsPerColumn: options.maxCardsPerColumn,
+    }
+  );
 
-  // Create actual canvas with calculated dimensions
-  const canvas = createCanvas(layout.width, layout.height);
-  const ctx = canvas.getContext('2d');
+  tempSurface.dispose();
 
-  // Draw background
-  ctx.fillStyle = COLORS.boardBackground;
-  ctx.fillRect(0, 0, layout.width, layout.height);
+  // Create actual surface with calculated dimensions
+  const surface = createSurface(layout.width, layout.height);
+  const canvas = surface.getCanvas();
+
+  // Clear with background color
+  canvas.clear(ck.parseColorString(COLORS.boardBackground));
 
   // Draw header
-  drawHeader(ctx, boardName, layout.width, options.searchKeyword, options.noResults);
+  drawHeaderNative(canvas, typeface, boardName, layout.width, options.searchKeyword, options.noResults);
 
   // Draw columns
   for (const columnLayout of layout.columns) {
-    drawColumn(ctx, columnLayout);
+    drawColumnNative(canvas, typeface, columnLayout);
   }
 
-  return canvas;
+  // Return result with buffer method
+  return {
+    width: layout.width,
+    height: layout.height,
+    toBuffer: () => {
+      const buffer = surfaceToBuffer(surface);
+      surface.dispose();
+      return buffer;
+    },
+  };
 }
 
 /**
- * Draw board header
+ * Calculate board layout using native CanvasKit
  */
-function drawHeader(ctx: CanvasRenderingContext2D, boardName: string, width: number, searchKeyword?: string, noResults?: boolean): void {
+function calculateBoardLayoutNative(
+  canvas: any,
+  typeface: any,
+  boardName: string,
+  columns: Array<{ name: string; order: number; cards: Card[] }>,
+  options: { highlightCardIds?: Set<string>; showOnlyOverdue?: boolean; maxCardsPerColumn?: number }
+): BoardLayout {
+  // Use the existing layout calculator with a wrapper for text measurement
+  const mockCtx = {
+    measureText: (text: string) => {
+      const width = measureTextWidth(text, 14);
+      return { width };
+    },
+  };
+
+  return calculateBoardLayout(mockCtx as any, boardName, columns, options);
+}
+
+/**
+ * Draw header using native API
+ */
+function drawHeaderNative(
+  canvas: any,
+  typeface: any,
+  boardName: string,
+  width: number,
+  searchKeyword?: string,
+  noResults?: boolean
+): void {
+  const ck = getCanvasKit();
   const { boardPadding, headerHeight, headerFontSize } = DIMENSIONS;
 
-  ctx.fillStyle = COLORS.headerText;
-  ctx.font = `bold ${headerFontSize}px ${FONTS.bold}`;
-  ctx.textBaseline = 'middle';
+  // Draw board name
+  const paint = new ck.Paint();
+  paint.setColor(ck.parseColorString(COLORS.headerText));
+  paint.setAntiAlias(true);
 
-  const textX = boardPadding;
+  const font = new ck.Font(typeface, headerFontSize);
+
   const textY = boardPadding + headerHeight / 2;
+  canvas.drawText(boardName, boardPadding, textY, paint, font);
 
-  ctx.fillText(boardName, textX, textY);
-
-  // Draw search keyword subtitle if provided
+  // Draw search keyword if provided
   if (searchKeyword) {
     const subtitleFontSize = 14;
-    ctx.font = `${subtitleFontSize}px ${FONTS.regular}`;
-    ctx.fillStyle = noResults ? COLORS.overdue : COLORS.cardId;
+    const subFont = new ck.Font(typeface, subtitleFontSize);
+
+    const color = noResults ? COLORS.overdue : COLORS.cardId;
+    paint.setColor(ck.parseColorString(color));
 
     const subtitle = noResults
       ? `No results for: "${searchKeyword}"`
       : `Search: "${searchKeyword}"`;
-    const subtitleWidth = ctx.measureText(subtitle).width;
-    ctx.fillText(subtitle, width - boardPadding - subtitleWidth, textY);
+
+    const subtitleWidth = measureTextWidth(subtitle, subtitleFontSize);
+    canvas.drawText(subtitle, width - boardPadding - subtitleWidth, textY, paint, subFont);
+
+    subFont.delete();
   }
+
+  paint.delete();
+  font.delete();
 }
 
 /**
- * Draw a column with its cards
+ * Draw a column using native API
  */
-function drawColumn(ctx: CanvasRenderingContext2D, columnLayout: BoardLayout['columns'][0]): void {
+function drawColumnNative(
+  canvas: any,
+  typeface: any,
+  columnLayout: BoardLayout['columns'][0]
+): void {
+  const ck = getCanvasKit();
   const { x, y, width, height, name, cards } = columnLayout;
   const { columnHeaderHeight, columnTitleFontSize, cardBorderRadius } = DIMENSIONS;
 
   // Draw column background
-  ctx.fillStyle = COLORS.columnBg;
-  drawRoundRect(ctx, x, y, width, height, 8);
-  ctx.fill();
+  const bgPaint = new ck.Paint();
+  bgPaint.setColor(ck.parseColorString(COLORS.columnBg));
+  bgPaint.setAntiAlias(true);
+  drawRoundRectNative(canvas, bgPaint, x, y, width, height, 8);
 
-  // Draw column header
+  // Draw column header background
+  bgPaint.setColor(ck.parseColorString(COLORS.columnHeaderBg));
+  drawRoundRectNative(canvas, bgPaint, x, y, width, columnHeaderHeight, 8, true, false);
+
+  // Draw accent bar
   const columnColor = getColumnColor(name);
-  ctx.fillStyle = COLORS.columnHeaderBg;
-  drawRoundRect(ctx, x, y, width, columnHeaderHeight, 8, true, false);
-  ctx.fill();
+  const accentPaint = new ck.Paint();
+  accentPaint.setColor(ck.parseColorString(columnColor));
+  accentPaint.setAntiAlias(true);
+  canvas.drawRect(ck.LTRBRect(x, y, x + 4, y + columnHeaderHeight), accentPaint);
 
-  // Draw column title with accent bar
-  ctx.fillStyle = columnColor;
-  ctx.fillRect(x, y, 4, columnHeaderHeight);
+  // Draw column title
+  const titlePaint = new ck.Paint();
+  titlePaint.setColor(ck.parseColorString(COLORS.columnTitle));
+  titlePaint.setAntiAlias(true);
 
-  // Draw column name and card count
-  ctx.fillStyle = COLORS.columnTitle;
-  ctx.font = `bold ${columnTitleFontSize}px ${FONTS.bold}`;
-  ctx.textBaseline = 'middle';
-
-  const titleX = x + 12;
-  const titleY = y + columnHeaderHeight / 2;
+  const titleFont = new ck.Font(typeface, columnTitleFontSize);
   const titleText = `${name} (${cards.length})`;
-  ctx.fillText(titleText, titleX, titleY);
+  const titleY = y + columnHeaderHeight / 2;
+  canvas.drawText(titleText, x + 12, titleY, titlePaint, titleFont);
 
   // Draw cards
   for (const cardLayout of cards) {
-    drawCard(ctx, cardLayout);
+    drawCardNative(canvas, typeface, cardLayout);
   }
+
+  // Clean up
+  bgPaint.delete();
+  accentPaint.delete();
+  titlePaint.delete();
+  titleFont.delete();
 }
 
 /**
- * Draw a single card
+ * Draw a card using native API
  */
-function drawCard(ctx: CanvasRenderingContext2D, cardLayout: CardLayout): void {
+function drawCardNative(
+  canvas: any,
+  typeface: any,
+  cardLayout: CardLayout
+): void {
+  const ck = getCanvasKit();
   const { x, y, width, height, card, isHighlighted, isOverdue } = cardLayout;
   const { cardPadding, cardBorderRadius, titleFontSize, idFontSize, bodyFontSize } = DIMENSIONS;
 
-  // Determine card background color
-  let bgColor: string = COLORS.cardBg;
-  let borderColor: string = COLORS.border;
+  // Determine colors
+  let bgColor = COLORS.cardBg;
+  let borderColor = COLORS.border;
 
   if (isOverdue) {
     bgColor = COLORS.overdueBg;
@@ -141,84 +229,153 @@ function drawCard(ctx: CanvasRenderingContext2D, cardLayout: CardLayout): void {
   }
 
   // Draw card background
-  ctx.fillStyle = bgColor;
-  drawRoundRect(ctx, x, y, width, height, cardBorderRadius);
-  ctx.fill();
+  const bgPaint = new ck.Paint();
+  bgPaint.setColor(ck.parseColorString(bgColor));
+  bgPaint.setAntiAlias(true);
+  drawRoundRectNative(canvas, bgPaint, x, y, width, height, cardBorderRadius);
 
   // Draw card border
-  ctx.strokeStyle = borderColor;
-  ctx.lineWidth = isHighlighted || isOverdue ? 2 : 1;
-  drawRoundRect(ctx, x, y, width, height, cardBorderRadius);
-  ctx.stroke();
-
-  // Draw card content
-  const contentX = x + cardPadding;
-  let contentY = y + cardPadding;
-  const contentWidth = width - cardPadding * 2;
+  const borderPaint = new ck.Paint();
+  borderPaint.setColor(ck.parseColorString(borderColor));
+  borderPaint.setAntiAlias(true);
+  borderPaint.setStyle(ck.PaintStyle.Stroke);
+  borderPaint.setStrokeWidth(isHighlighted || isOverdue ? 2 : 1);
+  drawRoundRectNative(canvas, borderPaint, x, y, width, height, cardBorderRadius);
 
   // Draw title
-  ctx.fillStyle = COLORS.cardTitle;
-  ctx.font = `bold ${titleFontSize}px ${FONTS.bold}`;
-  ctx.textBaseline = 'top';
+  const titlePaint = new ck.Paint();
+  titlePaint.setColor(ck.parseColorString(COLORS.cardTitle));
+  titlePaint.setAntiAlias(true);
 
-  const titleLines = wrapText(ctx, card.title, contentWidth, titleFontSize);
+  const titleFont = new ck.Font(typeface, titleFontSize);
+  const contentX = x + cardPadding;
+  let contentY = y + cardPadding + titleFontSize;
+
+  const titleLines = wrapTextNative(card.title, width - cardPadding * 2, titleFontSize);
   for (const line of titleLines.slice(0, 2)) {
-    ctx.fillText(line, contentX, contentY);
+    canvas.drawText(line, contentX, contentY, titlePaint, titleFont);
     contentY += titleFontSize * 1.4;
   }
 
   // Draw ID
   contentY += 4;
-  ctx.fillStyle = COLORS.cardId;
-  ctx.font = `${idFontSize}px ${FONTS.mono}`;
-  ctx.fillText(`#${card.id}`, contentX, contentY);
+  const idPaint = new ck.Paint();
+  idPaint.setColor(ck.parseColorString(COLORS.cardId));
+  idPaint.setAntiAlias(true);
+  const idFont = new ck.Font(typeface, idFontSize);
+  canvas.drawText(`#${card.id}`, contentX, contentY, idPaint, idFont);
   contentY += idFontSize * 1.4;
 
   // Draw content preview
   if (card.content) {
     contentY += 4;
-    ctx.fillStyle = COLORS.cardDescription;
-    ctx.font = `${bodyFontSize}px ${FONTS.regular}`;
+    const bodyPaint = new ck.Paint();
+    bodyPaint.setColor(ck.parseColorString(COLORS.cardDescription));
+    bodyPaint.setAntiAlias(true);
+    const bodyFont = new ck.Font(typeface, bodyFontSize);
 
     const preview = card.content.slice(0, 100);
-    const previewLines = wrapText(ctx, preview, contentWidth, bodyFontSize);
+    const previewLines = wrapTextNative(preview, width - cardPadding * 2, bodyFontSize);
 
     for (const line of previewLines.slice(0, 2)) {
-      ctx.fillText(line, contentX, contentY);
+      canvas.drawText(line, contentX, contentY, bodyPaint, bodyFont);
       contentY += bodyFontSize * 1.4;
     }
+
+    bodyPaint.delete();
+    bodyFont.delete();
   }
 
   // Draw overdue indicator
   if (isOverdue) {
-    ctx.fillStyle = COLORS.overdue;
-    ctx.font = `bold ${idFontSize}px ${FONTS.bold}`;
+    const overduePaint = new ck.Paint();
+    overduePaint.setColor(ck.parseColorString(COLORS.overdue));
+    overduePaint.setAntiAlias(true);
+    const overdueFont = new ck.Font(typeface, idFontSize);
+
     const overdueText = 'OVERDUE';
-    const overdueWidth = ctx.measureText(overdueText).width;
-    ctx.fillText(overdueText, x + width - overdueWidth - cardPadding, y + cardPadding + idFontSize);
+    const overdueWidth = measureTextWidth(overdueText, idFontSize);
+    canvas.drawText(overdueText, x + width - overdueWidth - cardPadding, y + cardPadding + idFontSize, overduePaint, overdueFont);
+
+    overduePaint.delete();
+    overdueFont.delete();
   }
+
+  // Clean up
+  bgPaint.delete();
+  borderPaint.delete();
+  titlePaint.delete();
+  titleFont.delete();
+  idPaint.delete();
+  idFont.delete();
+}
+
+/**
+ * Draw a rounded rectangle using native API
+ */
+function drawRoundRectNative(
+  canvas: any,
+  paint: any,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radius: number,
+  roundTop: boolean = true,
+  roundBottom: boolean = true
+): void {
+  const ck = getCanvasKit();
+
+  const path = new ck.Path();
+
+  if (roundTop) {
+    path.moveTo(x + radius, y);
+    path.lineTo(x + width - radius, y);
+    path.quadTo(x + width, y, x + width, y + radius);
+  } else {
+    path.moveTo(x, y);
+    path.lineTo(x + width, y);
+  }
+
+  if (roundBottom) {
+    path.lineTo(x + width, y + height - radius);
+    path.quadTo(x + width, y + height, x + width - radius, y + height);
+    path.lineTo(x + radius, y + height);
+    path.quadTo(x, y + height, x, y + height - radius);
+  } else {
+    path.lineTo(x + width, y + height);
+    path.lineTo(x, y + height);
+  }
+
+  if (roundTop) {
+    path.lineTo(x, y + radius);
+    path.quadTo(x, y, x + radius, y);
+  } else {
+    path.lineTo(x, y);
+  }
+
+  path.close();
+  canvas.drawPath(path, paint);
+  path.delete();
 }
 
 /**
  * Wrap text to fit within a maximum width
  */
-function wrapText(
-  ctx: CanvasRenderingContext2D,
+function wrapTextNative(
   text: string,
   maxWidth: number,
   fontSize: number
 ): string[] {
-  ctx.font = `${fontSize}px sans-serif`;
-
   const words = text.split(' ');
   const lines: string[] = [];
   let currentLine = '';
 
   for (const word of words) {
     const testLine = currentLine ? `${currentLine} ${word}` : word;
-    const metrics = ctx.measureText(testLine);
+    const lineWidth = measureTextWidth(testLine, fontSize);
 
-    if (metrics.width > maxWidth && currentLine) {
+    if (lineWidth > maxWidth && currentLine) {
       lines.push(currentLine);
       currentLine = word;
     } else {
@@ -231,48 +388,4 @@ function wrapText(
   }
 
   return lines;
-}
-
-/**
- * Draw a rounded rectangle
- */
-function drawRoundRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  radius: number,
-  roundTop: boolean = true,
-  roundBottom: boolean = true
-): void {
-  ctx.beginPath();
-
-  if (roundTop) {
-    ctx.moveTo(x + radius, y);
-    ctx.lineTo(x + width - radius, y);
-    ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
-  } else {
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + width, y);
-  }
-
-  if (roundBottom) {
-    ctx.lineTo(x + width, y + height - radius);
-    ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
-    ctx.lineTo(x + radius, y + height);
-    ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
-  } else {
-    ctx.lineTo(x + width, y + height);
-    ctx.lineTo(x, y + height);
-  }
-
-  if (roundTop) {
-    ctx.lineTo(x, y + radius);
-    ctx.quadraticCurveTo(x, y, x + radius, y);
-  } else {
-    ctx.lineTo(x, y);
-  }
-
-  ctx.closePath();
 }
