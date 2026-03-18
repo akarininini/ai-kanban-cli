@@ -23,6 +23,7 @@ export interface ColumnLayout {
   height: number;
   name: string;
   cards: CardLayout[];
+  index: number; // Column index for color assignment
 }
 
 export interface BoardLayout {
@@ -186,6 +187,7 @@ export function calculateBoardLayout(
       height: columnHeight,
       name: column.name,
       cards: cardLayouts,
+      index: i, // Column index for color assignment
     });
 
     maxHeight = Math.max(maxHeight, columnHeight);

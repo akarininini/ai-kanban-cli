@@ -90,6 +90,8 @@ export interface ExportBoardImageOptions {
   output: string; // Required output path
   highlight?: string[];
   overdue?: boolean;
+  /** DPI for rendering (72, 144, 216, etc.). Higher values produce sharper images. */
+  dpi?: number;
 }
 
 export function exportBoardImage(name: string, options: ExportBoardImageOptions): GenerateResult {
@@ -109,12 +111,16 @@ export function exportBoardImage(name: string, options: ExportBoardImageOptions)
   }));
 
   // Generate image
+  // Convert DPI to scale factor (72 DPI = 1x, 144 DPI = 2x, etc.)
+  const scaleFactor = options.dpi ? Math.round(options.dpi / 72) : 2; // Default to 144 DPI (2x)
+
   const generateOptions: GenerateOptions = {
     format: options.format || metadata.image?.format || 'png',
     quality: options.quality || 90,
     outputPath: options.output,
     highlightCardIds: options.highlight,
     showOnlyOverdue: options.overdue,
+    scaleFactor,
   };
 
   return generateBoardImage(name, columnsWithCards, generateOptions);

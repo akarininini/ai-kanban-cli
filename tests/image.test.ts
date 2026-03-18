@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
 // Style tests
-import { COLORS, getColumnColor } from '../src/image/styles.js';
+import { COLORS, getColumnColor, getColumnColorByName, COLUMN_COLOR_PALETTE } from '../src/image/styles.js';
 import { DIMENSIONS } from '../src/image/styles.js';
 
 // Layout tests
@@ -10,30 +10,78 @@ import { isCardOverdue } from '../src/image/layouts.js';
 import type { Card } from '../src/types/index.js';
 
 describe('Image Styles', () => {
-  describe('getColumnColor', () => {
+  describe('COLUMN_COLOR_PALETTE', () => {
+    it('should have 12 distinct colors', () => {
+      expect(COLUMN_COLOR_PALETTE).toHaveLength(12);
+    });
+
+    it('should have all colors as hex strings', () => {
+      COLUMN_COLOR_PALETTE.forEach(color => {
+        expect(color).toMatch(/^#[0-9a-fA-F]{6}$/);
+      });
+    });
+
+    it('should have distinct colors', () => {
+      const uniqueColors = new Set(COLUMN_COLOR_PALETTE);
+      expect(uniqueColors.size).toBe(12);
+    });
+  });
+
+  describe('getColumnColor (index-based)', () => {
+    it('should return first color for index 0', () => {
+      expect(getColumnColor(0)).toBe(COLUMN_COLOR_PALETTE[0]);
+    });
+
+    it('should return second color for index 1', () => {
+      expect(getColumnColor(1)).toBe(COLUMN_COLOR_PALETTE[1]);
+    });
+
+    it('should cycle colors when index exceeds palette length', () => {
+      const firstColor = getColumnColor(0);
+      const cycledColor = getColumnColor(12); // 12 = palette length
+      expect(cycledColor).toBe(firstColor);
+    });
+
+    it('should handle large indices correctly', () => {
+      const firstColor = getColumnColor(0);
+      const largeIndexColor = getColumnColor(100);
+      expect(largeIndexColor).toBe(COLUMN_COLOR_PALETTE[100 % 12]);
+    });
+
+    it('should return different colors for first 3 columns', () => {
+      const color0 = getColumnColor(0);
+      const color1 = getColumnColor(1);
+      const color2 = getColumnColor(2);
+      expect(color0).not.toBe(color1);
+      expect(color1).not.toBe(color2);
+      expect(color0).not.toBe(color2);
+    });
+  });
+
+  describe('getColumnColorByName (legacy fallback)', () => {
     it('should return backlog color for backlog columns', () => {
-      expect(getColumnColor('Backlog')).toBe(COLORS.backlogColumn);
-      expect(getColumnColor('backlog')).toBe(COLORS.backlogColumn);
-      expect(getColumnColor('TODO')).toBe(COLORS.backlogColumn);
-      expect(getColumnColor('To Do')).toBe(COLORS.backlogColumn);
+      expect(getColumnColorByName('Backlog')).toBe(COLORS.backlogColumn);
+      expect(getColumnColorByName('backlog')).toBe(COLORS.backlogColumn);
+      expect(getColumnColorByName('TODO')).toBe(COLORS.backlogColumn);
+      expect(getColumnColorByName('To Do')).toBe(COLORS.backlogColumn);
     });
 
     it('should return in-progress color for progress columns', () => {
-      expect(getColumnColor('In Progress')).toBe(COLORS.inProgressColumn);
-      expect(getColumnColor('in progress')).toBe(COLORS.inProgressColumn);
-      expect(getColumnColor('Doing')).toBe(COLORS.inProgressColumn);
+      expect(getColumnColorByName('In Progress')).toBe(COLORS.inProgressColumn);
+      expect(getColumnColorByName('in progress')).toBe(COLORS.inProgressColumn);
+      expect(getColumnColorByName('Doing')).toBe(COLORS.inProgressColumn);
     });
 
     it('should return done color for done columns', () => {
-      expect(getColumnColor('Done')).toBe(COLORS.doneColumn);
-      expect(getColumnColor('done')).toBe(COLORS.doneColumn);
-      expect(getColumnColor('Complete')).toBe(COLORS.doneColumn);
-      expect(getColumnColor('Finished')).toBe(COLORS.doneColumn);
+      expect(getColumnColorByName('Done')).toBe(COLORS.doneColumn);
+      expect(getColumnColorByName('done')).toBe(COLORS.doneColumn);
+      expect(getColumnColorByName('Complete')).toBe(COLORS.doneColumn);
+      expect(getColumnColorByName('Finished')).toBe(COLORS.doneColumn);
     });
 
     it('should return default color for unknown columns', () => {
-      expect(getColumnColor('Review')).toBe(COLORS.defaultColumn);
-      expect(getColumnColor('Testing')).toBe(COLORS.defaultColumn);
+      expect(getColumnColorByName('Review')).toBe(COLORS.defaultColumn);
+      expect(getColumnColorByName('Testing')).toBe(COLORS.defaultColumn);
     });
   });
 

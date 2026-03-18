@@ -124,6 +124,7 @@ boardCmd
   .option('--image', 'Generate image output', false)
   .option('-f, --format <format>', 'Image format (png|jpeg)', 'png')
   .option('-q, --quality <number>', 'JPEG quality (1-100)', parseInt)
+  .option('--dpi <number>', 'DPI for rendering (72, 144, 216, etc.). Default: 144', parseInt)
   .requiredOption('-o, --output <path>', 'Output file path (required for --image)')
   .option('--highlight <ids...>', 'Card IDs to highlight')
   .option('--overdue', 'Show only overdue cards', false)
@@ -139,6 +140,7 @@ boardCmd
         output: options.output,
         highlight: options.highlight,
         overdue: options.overdue,
+        dpi: options.dpi,
       });
 
       output(result, `Board '${name}' exported to ${result.path}`);

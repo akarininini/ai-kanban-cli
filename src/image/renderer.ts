@@ -21,6 +21,8 @@ export interface RenderOptions {
   maxCardsPerColumn?: number;
   searchKeyword?: string;
   noResults?: boolean;
+  /** Scale factor for high-DPI rendering (default: 2 for 2x/144 DPI) */
+  scaleFactor?: number;
 }
 
 export interface RenderResult {
@@ -39,6 +41,9 @@ export function renderBoard(
 ): RenderResult {
   const ck = getCanvasKit();
   const typeface = getTypeface();
+
+  // Default scale factor for high-DPI rendering (2x = 144 DPI)
+  const scaleFactor = options.scaleFactor ?? 2;
 
   // Create a temporary context for measurements
   const tempSurface = ck.MakeSurface(1, 1);
@@ -63,9 +68,14 @@ export function renderBoard(
 
   tempSurface.dispose();
 
-  // Create actual surface with calculated dimensions
-  const surface = createSurface(layout.width, layout.height);
+  // Create actual surface with scaled dimensions for high-DPI rendering
+  const scaledWidth = Math.round(layout.width * scaleFactor);
+  const scaledHeight = Math.round(layout.height * scaleFactor);
+  const surface = createSurface(scaledWidth, scaledHeight);
   const canvas = surface.getCanvas();
+
+  // Scale the canvas to match the scale factor
+  canvas.scale(scaleFactor, scaleFactor);
 
   // Clear with background color
   canvas.clear(ck.parseColorString(COLORS.boardBackground));
@@ -80,8 +90,8 @@ export function renderBoard(
 
   // Return result with buffer method
   return {
-    width: layout.width,
-    height: layout.height,
+    width: scaledWidth,
+    height: scaledHeight,
     toBuffer: () => {
       const buffer = surfaceToBuffer(surface);
       surface.dispose();
@@ -180,7 +190,7 @@ function drawColumnNative(
   drawRoundRectNative(canvas, bgPaint, x, y, width, columnHeaderHeight, 8, true, false);
 
   // Draw accent bar
-  const columnColor = getColumnColor(name);
+  const columnColor = getColumnColor(columnLayout.index);
   const accentPaint = new ck.Paint();
   accentPaint.setColor(ck.parseColorString(columnColor));
   accentPaint.setAntiAlias(true);

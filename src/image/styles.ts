@@ -3,6 +3,25 @@
  * Light+ inspired theme (similar to VS Code Light+)
  */
 
+/**
+ * Color palette for automatic column color assignment
+ * 12 visually distinct colors that cycle when exceeded
+ */
+export const COLUMN_COLOR_PALETTE = [
+  '#d97706', // amber
+  '#0288d1', // light blue
+  '#2e7d32', // green
+  '#7c3aed', // violet
+  '#db2777', // pink
+  '#dc2626', // red
+  '#ea580c', // orange
+  '#0891b2', // cyan
+  '#059669', // emerald
+  '#4f46e5', // indigo
+  '#be185d', // fuchsia
+  '#b45309', // yellow-brown
+] as const;
+
 export const COLORS = {
   // Background colors - light warm tones
   boardBackground: '#ffffff',
@@ -63,9 +82,18 @@ export const FONTS = {
 } as const;
 
 /**
- * Get column accent color based on column name
+ * Get column accent color based on column index
+ * Colors cycle through the palette when index exceeds length
  */
-export function getColumnColor(columnName: string): string {
+export function getColumnColor(columnIndex: number): string {
+  return COLUMN_COLOR_PALETTE[columnIndex % COLUMN_COLOR_PALETTE.length];
+}
+
+/**
+ * Get column accent color based on column name (legacy fallback)
+ * @deprecated Use getColumnColor with index instead for consistent coloring
+ */
+export function getColumnColorByName(columnName: string): string {
   const name = columnName.toLowerCase();
 
   if (name.includes('backlog') || name.includes('todo') || name.includes('to do')) {

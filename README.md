@@ -8,6 +8,7 @@
 - **文件即数据库**: 所有数据以 Markdown 文件存储，便于版本控制
 - **零依赖运行时**: 无需数据库或外部服务
 - **Schema 验证**: 内置文件格式验证工具
+- **自动配色**: 列颜色自动分配，与列名无关，确保视觉区分
 
 ## 技术栈
 
@@ -59,11 +60,19 @@ kanban board export <name> --image --output ./board.png  # 导出看板图片
 ### 图片导出
 
 ```bash
+# 基本导出（默认 144 DPI 高清）
 kanban board export <board> --image --output ./board.png            # 导出为 PNG
 kanban board export <board> --image --format jpeg --output ./board.jpg  # 导出为 JPEG
+
+# 高级选项
 kanban board export <board> --image --output ./board.png --highlight id1 id2  # 高亮指定卡片
 kanban board export <board> --image --output ./overdue.png --overdue  # 仅显示逾期卡片
+kanban board export <board> --image --output ./board.png --dpi 216  # 指定 DPI (216 = 3x)
 ```
+
+**列颜色说明**: 列颜色自动分配，基于列的位置而非名称。即使自定义列名，每列也会获得不同的颜色以确保视觉区分。颜色从 12 种精心调配的颜色中循环选择。
+
+**图像质量**: 默认使用 144 DPI (2x) 渲染，确保在所有显示器上清晰可见。可通过 `--dpi` 参数调整。
 
 ### Column 管理
 
