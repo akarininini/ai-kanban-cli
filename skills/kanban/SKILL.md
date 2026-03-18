@@ -1,275 +1,99 @@
 ---
 name: kanban
 description: |
-  A file-based Kanban CLI tool for AI agents to manage tasks and projects. Use this skill when the user wants to:
-  - Create and manage kanban boards for project tracking
-  - Add, move, edit, or delete task cards
-  - Organize work into columns (Backlog, In Progress, Done, etc.)
-  - Track project progress with a simple file-based system
-  - Search and filter tasks
-  - Set and track task deadlines
-  - Export boards as images for sharing and archiving
-  - Export search results as images
+  A file-based Kanban CLI tool for managing tasks and projects. Use when users want to: organize work into boards/columns/cards, track deadlines, export board images, or manage project tasks.
 
-  Trigger when users mention: kanban, task board, project board, cards, columns, backlog, sprint planning, task management, deadlines, due dates, overdue tasks, export board image, board screenshot, board/kanban search image, or want to organize/track work items.
+  Trigger for: kanban, task board, project tracking, sprint planning, task management, deadlines, overdue tasks, export board image, or organizing work items.
 ---
 
 # AI Kanban CLI
 
-A file-based Kanban CLI tool designed for AI agents. All data is stored as Markdown files with YAML frontmatter - no database required.
+File-based kanban tool. Data stored as Markdown in `~/.kanban/boards/`. Always use `--json` flag for AI-friendly output.
 
-## Key Features
-
-- **AI-friendly**: Clean JSON output via `--json` flag
-- **File-based**: All data in `~/.kanban/boards/` as Markdown files
-- **Zero runtime dependencies**: Bundled as a single executable
-- **Schema validation**: Built-in format validation
-- **Deadline tracking**: Set due dates and filter by deadline status
-- **Image export**: Export boards as PNG/JPEG images for sharing
-
-## CLI Commands
-
-The CLI is bundled at `scripts/kanban.bundle.cjs`. Run with: `node <skill-path>/scripts/kanban.bundle.cjs`
-
-### Board Management
+## CLI Location
 
 ```bash
-# Create a board (default columns: Backlog, In Progress, Done)
-node kanban.bundle.cjs board create <name> --json
-
-# Create with custom columns
-node kanban.bundle.cjs board create <name> --columns "To Do" "Review" "Done" --json
-
-# List all boards
-node kanban.bundle.cjs board list --json
-
-# Show board details
-node kanban.bundle.cjs board show <name> --json
-
-# Delete a board
-node kanban.bundle.cjs board delete <name> --json
-
-# Archive a board
-node kanban.bundle.cjs board archive <name> --json
-
-# Export board as image (output path required, always PNG at max quality)
-node kanban.bundle.cjs board export <name> --image --output ./board.png --json
-
-# Export with card highlighting
-node kanban.bundle.cjs board export <name> --image --output ./board.png --highlight <card-id-1> <card-id-2> --json
+node <skill-path>/scripts/kanban.bundle.cjs <command> [options] --json
 ```
 
-### Column Management
+## Quick Reference
 
+### Boards
 ```bash
-# Add a column
-node kanban.bundle.cjs column add <board> <name> --json
-
-# Rename a column
-node kanban.bundle.cjs column rename <board> <old> <new> --json
-
-# Move column position
-node kanban.bundle.cjs column move <board> <name> --position <n> --json
-
-# Delete a column
-node kanban.bundle.cjs column delete <board> <name> --json
-
-# List columns
-node kanban.bundle.cjs column list <board> --json
+board create <name>                    # Create board
+board create <name> --columns "A" "B"  # Custom columns
+board list                             # List all
+board show <name>                      # Show details
+board delete <name>                    # Delete
 ```
 
-### Card Management
-
+### Columns
 ```bash
-# Create a card
-node kanban.bundle.cjs card add <board> <column> <title> --json
-
-# Create with content and tags
-node kanban.bundle.cjs card add <board> <column> <title> \
-  --content "Description text" \
-  --tags feature priority --json
-
-# Create with deadline
-node kanban.bundle.cjs card add <board> <column> <title> \
-  --due 2024-03-15 --json
-
-# Show card details
-node kanban.bundle.cjs card show <board> <id> --json
-
-# Edit a card
-node kanban.bundle.cjs card edit <board> <id> \
-  --title "New title" \
-  --content "New content" \
-  --tags new tags --json
-
-# Set or update deadline
-node kanban.bundle.cjs card edit <board> <id> --due 2024-03-20 --json
-
-# Remove deadline
-node kanban.bundle.cjs card edit <board> <id> --due none --json
-
-# Move card to another column
-node kanban.bundle.cjs card move <board> <id> <column> --json
-
-# Delete a card
-node kanban.bundle.cjs card delete <board> <id> --json
-
-# List cards (optionally filter by column or tag)
-node kanban.bundle.cjs card list <board> --json
-node kanban.bundle.cjs card list <board> --column "In Progress" --json
-node kanban.bundle.cjs card list <board> --tag feature --json
-
-# List overdue cards
-node kanban.bundle.cjs card list <board> --overdue --json
-
-# List cards due soon (within 3 days by default)
-node kanban.bundle.cjs card list <board> --due-soon --json
-
-# List cards due within custom range
-node kanban.bundle.cjs card list <board> --due-soon --days 7 --json
-
-# Sort cards by deadline
-node kanban.bundle.cjs card list <board> --sort deadline --json
-
-# Search cards by keyword
-node kanban.bundle.cjs card search <board> <keyword> --json
-
-# Search and export results as image (output path required, always PNG at max quality)
-node kanban.bundle.cjs card search <board> <keyword> --image --output ./search.png --json
-
-# Show deadline summary
-node kanban.bundle.cjs card deadline <board> --json
+column add <board> <name>               # Add column
+column rename <board> <old> <new>       # Rename
+column move <board> <name> --pos <n>    # Move position
+column delete <board> <name>            # Delete
 ```
 
-### Schema Validation
-
+### Cards
 ```bash
-# Validate a specific board
-node kanban.bundle.cjs schema validate <board> --json
-
-# Validate all boards
-node kanban.bundle.cjs schema validate --all --json
-
-# Export JSON Schema
-node kanban.bundle.cjs schema export --format json
-```
-
-## Storage Structure
-```
-~/.kanban/
-└── boards/
-    └── my-project/
-        ├── .kanban.yaml          # Board metadata
-        ├── Backlog/
-        │   ├── abc123.md
-        │   └── def456.md
-        ├── In Progress/
-        │   └── ghi789.md
-        └── Done/
-            └── jkl012.md
-```
-
-## Card File Format
-
-```markdown
----
-id: abc123
-title: Implement user login
-created: 2024-01-15T10:30:00Z
-updated: 2024-01-15T14:20:00Z
-tags:
-  - feature
-  - auth
-column: Backlog
-dueDate: 2024-03-15
----
-
-## Description
-
-Implement JWT-based user login...
-
-## Tasks
-
-- [ ] Design login form
-- [ ] Implement backend API
-- [ ] Add unit tests
-```
-
-The `dueDate` field is optional and uses ISO-8601 date format (YYYY-MM-DD).
-
-## Environment Variables
-
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `KANBAN_HOME` | Board storage directory | `~/.kanban` |
-
-## Best Practices
-
-1. **Always use `--json`** for programmatic parsing by AI agents
-2. **Use meaningful tags** for filtering (e.g., `feature`, `bug`, `urgent`)
-3. **Keep card titles concise** - use content field for details
-4. **Regular validation** - run `schema validate --all` periodically
-5. **Set deadlines** for time-sensitive tasks using `--due YYYY-MM-DD`
-6. **Review overdue tasks** regularly with `card list --overdue`
-7. **Export board images** for sharing status updates with team members
-
-## Common Workflows
-
-### Sprint Planning
-```bash
-# Create sprint board
-node kanban.bundle.cjs board create sprint-1 --columns "To Do" "In Progress" "Review" "Done" --json
-
-# Add tasks
-node kanban.bundle.cjs card add sprint-1 "To Do" "S1-001: User auth" --tags sprint-1 feature --json
-node kanban.bundle.cjs card add sprint-1 "To Do" "S1-002: Dashboard" --tags sprint-1 feature --json
-
-# Progress tracking
-node kanban.bundle.cjs card list sprint-1 --json
-```
-
-### Bug Tracking
-```bash
-# Create bug tracker
-node kanban.bundle.cjs board create bugs --columns "New" "Investigating" "Fixed" "Verified" --json
-
-# Report bug
-node kanban.bundle.cjs card add bugs "New" "Login timeout after 5 min" --content "Users report session expires unexpectedly" --tags bug auth --json
-```
-
-### Deadline Tracking
-```bash
-# Add tasks with deadlines
-node kanban.bundle.cjs card add my-project "In Progress" "Complete API integration" --due 2024-03-20 --json
-node kanban.bundle.cjs card add my-project "Backlog" "Write documentation" --due 2024-03-25 --json
-
-# Check deadline summary
-node kanban.bundle.cjs card deadline my-project --json
-
-# List overdue tasks
-node kanban.bundle.cjs card list my-project --overdue --json
-
-# List tasks due in next 7 days
-node kanban.bundle.cjs card list my-project --due-soon --days 7 --json
+card add <board> <column> <title>       # Create card
+card add <board> <column> <title> \
+  --content "desc" --tags t1 t2 \
+  --due 2024-03-15                      # With options
+card show <board> <id>                  # Show details
+card edit <board> <id> --title "..."    # Edit
+card edit <board> <id> --due none       # Remove deadline
+card move <board> <id> <column>         # Move card
+card delete <board> <id>                # Delete
+card list <board>                       # List cards
+card list <board> --overdue             # Overdue only
+card list <board> --due-soon --days 7   # Due soon
+card search <board> <keyword>           # Search
 ```
 
 ### Image Export
 ```bash
-# Export board as PNG image (output path required, always max quality)
-node kanban.bundle.cjs board export my-project --image --output ./board.png --json
+# Export board image (use ./tmp/ for output)
+board export <name> --image --output ./tmp/board.png
 
-# Highlight specific cards (e.g., blocked items)
-node kanban.bundle.cjs board export my-project --image --output ./board.png --highlight abc123 def456 --json
+# Highlight cards, export overdue only
+board export <name> --image --output ./tmp/board.png --highlight id1 id2
+board export <name> --image --output ./tmp/overdue.png --overdue
 
-# Export only overdue cards
-node kanban.bundle.cjs board export my-project --image --output ./overdue.png --overdue --json
+# Export search results
+card search <board> <keyword> --image --output ./tmp/search.png
 ```
 
-### Search Image Export
-```bash
-# Export search results as image (output path required, always max quality)
-node kanban.bundle.cjs card search my-project "login" --image --output ./search.png --json
-
-# Export search results to custom path
-node kanban.bundle.cjs card search my-project "urgent" --image --output ./urgent-tasks.png --json
+### Storage
 ```
+~/.kanban/boards/<name>/
+├── .kanban.yaml
+├── Column1/
+│   └── card.md
+└── Column2/
+```
+
+### Card Format
+```markdown
+---
+id: abc123
+title: Task name
+tags: [feature, urgent]
+dueDate: 2024-03-15
+---
+Description content...
+```
+
+## Environment
+
+| Variable | Default |
+|----------|---------|
+| `KANBAN_HOME` | `~/.kanban` |
+
+## Tips
+
+- Always append `--json` for programmatic output
+- Use `./tmp/<name>.png` for image exports
+- Export images to share status updates
+- Set deadlines with `--due YYYY-MM-DD`
