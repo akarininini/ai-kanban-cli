@@ -1,5 +1,5 @@
 /**
- * Canvas to PNG/JPEG conversion
+ * Canvas to PNG conversion (always PNG at maximum quality)
  */
 
 import { writeFileSync, mkdirSync, existsSync } from 'fs';
@@ -8,24 +8,20 @@ import { renderBoard, RenderOptions } from './renderer.js';
 import { initCanvasKit } from './canvaskit.js';
 import type { Card } from '../types/index.js';
 
-export type ImageFormat = 'png' | 'jpeg';
-
 export interface GenerateOptions extends RenderOptions {
-  format?: ImageFormat;
-  quality?: number; // 1-100, for JPEG only
   outputPath: string; // Required output path
 }
 
 export interface GenerateResult {
   path: string;
-  format: ImageFormat;
+  format: 'png'; // Always PNG
   width: number;
   height: number;
   size: number; // bytes
 }
 
 /**
- * Generate a board image and save to file
+ * Generate a board image and save to file (always PNG at maximum quality)
  * This function requires CanvasKit to be initialized first
  */
 export function generateBoardImage(
@@ -33,11 +29,7 @@ export function generateBoardImage(
   columns: Array<{ name: string; order: number; cards: Card[] }>,
   options: GenerateOptions
 ): GenerateResult {
-  const {
-    format = 'png',
-    outputPath,
-    ...renderOptions
-  } = options;
+  const { outputPath, ...renderOptions } = options;
 
   // Render board to canvas
   const result = renderBoard(boardName, columns, renderOptions);
@@ -54,7 +46,7 @@ export function generateBoardImage(
 
   return {
     path: outputPath,
-    format,
+    format: 'png',
     width: result.width,
     height: result.height,
     size: buffer.length,

@@ -154,17 +154,6 @@ describe('Integration tests', () => {
       expect(result.format).toBe('png');
     });
 
-    it('should export search results as JPEG', () => {
-      createBoard('search-jpeg-test');
-      addCard('search-jpeg-test', 'Backlog', 'Test card');
-
-      const outputPath = join(tempDir, 'search.jpg');
-      const result = exportSearchImage('search-jpeg-test', 'Test', { format: 'jpeg', output: outputPath });
-
-      expect(result.path).toBe(outputPath);
-      expect(result.format).toBe('jpeg');
-    });
-
     it('should export search results to custom path', () => {
       createBoard('search-path-test');
       addCard('search-path-test', 'Backlog', 'Find me');

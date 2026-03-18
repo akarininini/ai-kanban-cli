@@ -273,11 +273,9 @@ export function deadlineSummary(boardName: string): {
 }
 
 /**
- * Export search results as image
+ * Export search results as image (always PNG at maximum quality)
  */
 export interface ExportSearchImageOptions {
-  format?: 'png' | 'jpeg';
-  quality?: number;
   output: string; // Required output path
 }
 
@@ -295,7 +293,6 @@ export function exportSearchImage(
   const matchedCardIds = matchedCards.map(card => card.id);
 
   // Get board structure
-  const metadata = readBoardMetadata(boardName);
   const columns = listColumns(boardName);
 
   // Get all cards for each column
@@ -307,12 +304,11 @@ export function exportSearchImage(
 
   // Generate image with highlighted cards and search keyword
   const generateOptions: GenerateOptions = {
-    format: options.format || metadata.image?.format || 'png',
-    quality: options.quality || 90,
     outputPath: options.output,
     highlightCardIds: matchedCardIds,
     searchKeyword: keyword,
     noResults: matchedCards.length === 0,
+    scaleFactor: 2, // Always render at 2x for sharp output
   };
 
   return generateBoardImage(boardName, columnsWithCards, generateOptions);

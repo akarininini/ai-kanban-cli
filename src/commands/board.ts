@@ -82,16 +82,12 @@ export function archiveBoard(name: string): string {
 }
 
 /**
- * Export board as image
+ * Export board as image (always PNG at maximum quality)
  */
 export interface ExportBoardImageOptions {
-  format?: 'png' | 'jpeg';
-  quality?: number;
   output: string; // Required output path
   highlight?: string[];
   overdue?: boolean;
-  /** DPI for rendering (72, 144, 216, etc.). Higher values produce sharper images. */
-  dpi?: number;
 }
 
 export function exportBoardImage(name: string, options: ExportBoardImageOptions): GenerateResult {
@@ -100,7 +96,6 @@ export function exportBoardImage(name: string, options: ExportBoardImageOptions)
   }
 
   // Get board structure
-  const metadata = readBoardMetadata(name);
   const columns = listColumns(name);
 
   // Get all cards for each column
@@ -110,17 +105,12 @@ export function exportBoardImage(name: string, options: ExportBoardImageOptions)
     cards: listCards(name, col.name),
   }));
 
-  // Generate image
-  // Convert DPI to scale factor (72 DPI = 1x, 144 DPI = 2x, etc.)
-  const scaleFactor = options.dpi ? Math.round(options.dpi / 72) : 2; // Default to 144 DPI (2x)
-
+  // Generate image at maximum quality (PNG, 2x scale)
   const generateOptions: GenerateOptions = {
-    format: options.format || metadata.image?.format || 'png',
-    quality: options.quality || 90,
     outputPath: options.output,
     highlightCardIds: options.highlight,
     showOnlyOverdue: options.overdue,
-    scaleFactor,
+    scaleFactor: 2, // Always render at 2x for sharp output
   };
 
   return generateBoardImage(name, columnsWithCards, generateOptions);

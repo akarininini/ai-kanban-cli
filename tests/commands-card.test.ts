@@ -322,16 +322,6 @@ describe('Card commands', () => {
       expect(result.size).toBeGreaterThan(0);
     });
 
-    it('should generate JPEG image when format specified', () => {
-      addCard('test-board', 'Backlog', 'Test card');
-
-      const outputPath = join(tempDir, 'search-result.jpg');
-      const result = exportSearchImage('test-board', 'Test', { format: 'jpeg', output: outputPath });
-
-      expect(result.path).toBe(outputPath);
-      expect(result.format).toBe('jpeg');
-    });
-
     it('should save to custom output path', () => {
       addCard('test-board', 'Backlog', 'Test card');
       const customPath = join(tempDir, 'custom-search.png');

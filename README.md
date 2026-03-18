@@ -60,19 +60,15 @@ kanban board export <name> --image --output ./board.png  # 导出看板图片
 ### 图片导出
 
 ```bash
-# 基本导出（默认 144 DPI 高清）
-kanban board export <board> --image --output ./board.png            # 导出为 PNG
-kanban board export <board> --image --format jpeg --output ./board.jpg  # 导出为 JPEG
-
-# 高级选项
+# 导出看板为 PNG 图片（最高质量）
+kanban board export <board> --image --output ./board.png  # 导出为 PNG
 kanban board export <board> --image --output ./board.png --highlight id1 id2  # 高亮指定卡片
 kanban board export <board> --image --output ./overdue.png --overdue  # 仅显示逾期卡片
-kanban board export <board> --image --output ./board.png --dpi 216  # 指定 DPI (216 = 3x)
 ```
 
 **列颜色说明**: 列颜色自动分配，基于列的位置而非名称。即使自定义列名，每列也会获得不同的颜色以确保视觉区分。颜色从 12 种精心调配的颜色中循环选择。
 
-**图像质量**: 默认使用 144 DPI (2x) 渲染，确保在所有显示器上清晰可见。可通过 `--dpi` 参数调整。
+**图像质量**: 所有图片以最高质量导出（PNG 格式，144 DPI），确保在所有显示器上清晰可见。
 
 ### Column 管理
 
@@ -101,7 +97,6 @@ kanban card search <board> <keyword> --image --output ./search.png  # 导出搜�
 
 ```bash
 kanban card search <board> <keyword> --image --output ./search.png  # 导出搜索结果为 PNG
-kanban card search <board> <keyword> --image --format jpeg --output ./search.jpg  # 导出为 JPEG
 ```
 
 ### Schema 验证

@@ -52,11 +52,8 @@ node kanban.bundle.cjs board delete <name> --json
 # Archive a board
 node kanban.bundle.cjs board archive <name> --json
 
-# Export board as image (output path required)
+# Export board as image (output path required, always PNG at max quality)
 node kanban.bundle.cjs board export <name> --image --output ./board.png --json
-
-# Export as JPEG with quality setting
-node kanban.bundle.cjs board export <name> --image --format jpeg --quality 90 --output ./board.jpg --json
 
 # Export with card highlighting
 node kanban.bundle.cjs board export <name> --image --output ./board.png --highlight <card-id-1> <card-id-2> --json
@@ -137,11 +134,8 @@ node kanban.bundle.cjs card list <board> --sort deadline --json
 # Search cards by keyword
 node kanban.bundle.cjs card search <board> <keyword> --json
 
-# Search and export results as image (output path required)
+# Search and export results as image (output path required, always PNG at max quality)
 node kanban.bundle.cjs card search <board> <keyword> --image --output ./search.png --json
-
-# Search with JPEG format
-node kanban.bundle.cjs card search <board> <keyword> --image --format jpeg --output ./search.jpg --json
 
 # Show deadline summary
 node kanban.bundle.cjs card deadline <board> --json
@@ -261,11 +255,8 @@ node kanban.bundle.cjs card list my-project --due-soon --days 7 --json
 
 ### Image Export
 ```bash
-# Export board as PNG image (output path required)
+# Export board as PNG image (output path required, always max quality)
 node kanban.bundle.cjs board export my-project --image --output ./board.png --json
-
-# Export as JPEG with quality setting
-node kanban.bundle.cjs board export my-project --image --format jpeg --quality 90 --output ./board.jpg --json
 
 # Highlight specific cards (e.g., blocked items)
 node kanban.bundle.cjs board export my-project --image --output ./board.png --highlight abc123 def456 --json
@@ -276,11 +267,8 @@ node kanban.bundle.cjs board export my-project --image --output ./overdue.png --
 
 ### Search Image Export
 ```bash
-# Export search results as image (output path required)
+# Export search results as image (output path required, always max quality)
 node kanban.bundle.cjs card search my-project "login" --image --output ./search.png --json
-
-# Export search results as JPEG
-node kanban.bundle.cjs card search my-project "bug" --image --format jpeg --output ./search.jpg --json
 
 # Export search results to custom path
 node kanban.bundle.cjs card search my-project "urgent" --image --output ./urgent-tasks.png --json
