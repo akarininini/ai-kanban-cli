@@ -1,33 +1,34 @@
 /**
  * Color schemes and styling constants for board rendering
+ * Warm color palette theme
  */
 
 export const COLORS = {
-  // Background colors
-  boardBackground: '#1a1a2e',
-  columnHeaderBg: '#16213e',
-  columnBg: '#0f0f23',
-  cardBg: '#1f2937',
+  // Background colors - warm browns
+  boardBackground: '#2d2418',
+  columnHeaderBg: '#3d2e1f',
+  columnBg: '#1f1a14',
+  cardBg: '#3a2a1c',
 
-  // Text colors
-  headerText: '#e2e8f0',
-  columnTitle: '#f8fafc',
-  cardTitle: '#f1f5f9',
-  cardId: '#64748b',
-  cardDescription: '#94a3b8',
+  // Text colors - warm whites and tans
+  headerText: '#f5e6d3',
+  columnTitle: '#fff8f0',
+  cardTitle: '#ffe4c9',
+  cardId: '#a08060',
+  cardDescription: '#c9a87c',
 
-  // Accent colors
-  highlight: '#3b82f6',
-  highlightBg: '#1e3a5f',
-  overdue: '#ef4444',
-  overdueBg: '#7f1d1d',
-  border: '#334155',
+  // Accent colors - warm oranges and reds
+  highlight: '#e07830',
+  highlightBg: '#5c3d20',
+  overdue: '#d94040',
+  overdueBg: '#5c2020',
+  border: '#5c4030',
 
-  // Status colors for columns
-  backlogColumn: '#6366f1',
-  inProgressColumn: '#f59e0b',
-  doneColumn: '#22c55e',
-  defaultColumn: '#64748b',
+  // Status colors for columns - warm palette
+  backlogColumn: '#c9a050',    // golden yellow
+  inProgressColumn: '#e07040', // coral orange
+  doneColumn: '#70a050',       // warm green
+  defaultColumn: '#a08060',    // warm tan
 } as const;
 
 export const DIMENSIONS = {
