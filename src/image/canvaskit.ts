@@ -7,7 +7,7 @@
 
 import CanvasKitInit from 'canvaskit-wasm';
 import type { CanvasKit as CanvasKitType, Font, Paint, Typeface } from 'canvaskit-wasm';
-import { ROBOTO_FONT_BASE64 } from './fonts/Roboto-Regular.js';
+import { NOTO_SANS_SC_BASE64 } from './fonts/NotoSansSC.js';
 
 let canvasKitInstance: CanvasKitType | null = null;
 let initPromise: Promise<CanvasKitType> | null = null;
@@ -35,7 +35,7 @@ export async function initCanvasKit(): Promise<CanvasKitType> {
     // Load font using native API
     try {
       // Convert base64 to Uint8Array - works in both Node.js and browser
-      const base64 = ROBOTO_FONT_BASE64;
+      const base64 = NOTO_SANS_SC_BASE64;
       const binaryString = typeof atob === 'function'
         ? atob(base64)
         : Buffer.from(base64, 'base64').toString('binary');
