@@ -34,13 +34,23 @@ export async function initCanvasKit(): Promise<CanvasKitType> {
 
     // Load font using native API
     try {
-      const fontBuffer = Buffer.from(ROBOTO_FONT_BASE64, 'base64');
-      typeface = ck.Typeface.MakeTypefaceFromData(fontBuffer);
+      // Convert base64 to Uint8Array - works in both Node.js and browser
+      const base64 = ROBOTO_FONT_BASE64;
+      const binaryString = typeof atob === 'function'
+        ? atob(base64)
+        : Buffer.from(base64, 'base64').toString('binary');
+
+      const bytes = new Uint8Array(binaryString.length);
+      for (let i = 0; i < binaryString.length; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+
+      typeface = ck.Typeface.MakeTypefaceFromData(bytes);
       if (!typeface) {
-        console.warn('Warning: Failed to create typeface from font data');
+        console.error('Error: Failed to create typeface from font data');
       }
     } catch (err) {
-      console.warn('Warning: Could not load font:', err);
+      console.error('Error loading font:', err);
     }
 
     return ck;
