@@ -11,7 +11,7 @@
  */
 
 import { build } from 'esbuild';
-import { mkdir, rm } from 'fs/promises';
+import { mkdir, rm, cp } from 'fs/promises';
 import { existsSync } from 'fs';
 import { resolve, relative } from 'path';
 import { execSync } from 'child_process';
@@ -35,7 +35,7 @@ async function bundle() {
     platform: 'node',
     format: 'cjs',
     outfile: BUNDLE_FILE,
-    external: ['canvas'], // Canvas is a native module, cannot be bundled
+    external: ['canvaskit-wasm'], // CanvasKit is an external module with WASM
     minify: false,
     sourcemap: false,
   });
@@ -65,11 +65,19 @@ async function createSkillPackage() {
   // Use system zip command with kanban/ prefix directory
   // Create temp directory structure, zip it, then cleanup
   const tempDir = resolve(DIST_DIR, 'kanban-temp');
+  const canvaskitWasmSrc = resolve(ROOT_DIR, 'node_modules/canvaskit-wasm/bin/canvaskit.wasm');
+  const canvaskitJsSrc = resolve(ROOT_DIR, 'node_modules/canvaskit-wasm/bin/canvaskit.js');
+  const canvaskitPackageJson = resolve(ROOT_DIR, 'node_modules/canvaskit-wasm/package.json');
+
   const cmd = `
     rm -rf "${tempDir}" && \
     mkdir -p "${tempDir}/kanban/scripts" && \
+    mkdir -p "${tempDir}/kanban/node_modules/canvaskit-wasm/bin" && \
     cp "${SKILL_DIR}/SKILL.md" "${tempDir}/kanban/" && \
     cp "${BUNDLE_FILE}" "${tempDir}/kanban/scripts/" && \
+    cp "${canvaskitPackageJson}" "${tempDir}/kanban/node_modules/canvaskit-wasm/" && \
+    cp "${canvaskitJsSrc}" "${tempDir}/kanban/node_modules/canvaskit-wasm/bin/" && \
+    cp "${canvaskitWasmSrc}" "${tempDir}/kanban/node_modules/canvaskit-wasm/bin/" && \
     cd "${tempDir}" && \
     zip -r "${skillFile}" kanban -x "*.pyc" -x "__pycache__/*" -x ".DS_Store" && \
     cp "${skillFile}" "${zipFile}" && \

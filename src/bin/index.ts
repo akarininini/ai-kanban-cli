@@ -477,4 +477,15 @@ function handleError(err: unknown): never {
   process.exit(1);
 }
 
-program.parse();
+// Main entry point - wrap in async to initialize CanvasKit
+async function main() {
+  // Import and initialize CanvasKit before parsing commands
+  const { initCanvasKit } = await import('../image/canvaskit.js');
+  await initCanvasKit();
+
+  program.parse();
+}
+
+main().catch((err) => {
+  handleError(err);
+});

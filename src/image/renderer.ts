@@ -2,7 +2,7 @@
  * Board canvas rendering logic
  */
 
-import { createCanvas, type Canvas, type CanvasRenderingContext2D } from 'canvas';
+import { createCanvas, type EmulatedCanvas2D } from './canvaskit.js';
 import { COLORS, DIMENSIONS, FONTS, getColumnColor } from './styles.js';
 import { calculateBoardLayout, BoardLayout, CardLayout } from './layouts.js';
 import type { Card } from '../types/index.js';
@@ -22,7 +22,7 @@ export function renderBoard(
   boardName: string,
   columns: Array<{ name: string; order: number; cards: Card[] }>,
   options: RenderOptions = {}
-): Canvas {
+): EmulatedCanvas2D {
   // Create a temporary context for measurements
   const tempCanvas = createCanvas(1, 1);
   const tempCtx = tempCanvas.getContext('2d');

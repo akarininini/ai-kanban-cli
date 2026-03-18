@@ -2,11 +2,11 @@
  * Canvas to PNG/JPEG conversion
  */
 
-import { Canvas } from 'canvas';
-import { writeFileSync, mkdirSync, existsSync } from 'fs';
+import { writeFileSync, mkdirSync, existsSync, statSync } from 'fs';
 import { join, dirname } from 'path';
 import { renderBoard, RenderOptions } from './renderer.js';
 import { getImagesDir } from './storage.js';
+import { initCanvasKit, dataURLToBuffer, type EmulatedCanvas2D } from './canvaskit.js';
 import type { Card } from '../types/index.js';
 
 export type ImageFormat = 'png' | 'jpeg';
@@ -27,6 +27,7 @@ export interface GenerateResult {
 
 /**
  * Generate a board image and save to file
+ * This function is synchronous but requires CanvasKit to be initialized first
  */
 export function generateBoardImage(
   boardName: string,
@@ -58,40 +59,57 @@ export function generateBoardImage(
     mkdirSync(dir, { recursive: true });
   }
 
-  // Generate image buffer
-  const buffer = canvasToBuffer(canvas, format, quality);
+  // Generate image data URL and convert to buffer
+  const codec = format === 'jpeg' ? 'image/jpeg' : 'image/png';
+  const qualityParam = format === 'jpeg' ? quality / 100 : 1.0;
+  const dataURL = canvas.toDataURL(codec, qualityParam);
+  const buffer = dataURLToBuffer(dataURL);
 
   // Write to file
   writeFileSync(finalPath, buffer);
+
+  // Get file size
+  const stats = statSync(finalPath);
+  const size = stats.size;
 
   return {
     path: finalPath,
     format,
     width: canvas.width,
     height: canvas.height,
-    size: buffer.length,
+    size,
   };
 }
 
 /**
- * Convert canvas to buffer
+ * Initialize the image generation system
+ * Call this before using any image generation functions
  */
-function canvasToBuffer(canvas: Canvas, format: ImageFormat, quality: number): Buffer {
-  if (format === 'jpeg') {
-    // canvas toBuffer for JPEG accepts 'image/jpeg' mime type
-    return canvas.toBuffer('image/jpeg', { quality: quality / 100 });
-  }
-
-  return canvas.toBuffer('image/png');
+export async function initializeImageGeneration(): Promise<void> {
+  await initCanvasKit();
 }
 
 /**
- * Get buffer for canvas (useful for streaming)
+ * Convert canvas to buffer (async)
  */
-export function canvasToBufferDirect(
-  canvas: Canvas,
+export async function canvasToBuffer(
+  canvas: EmulatedCanvas2D,
+  format: ImageFormat,
+  quality: number
+): Promise<Buffer> {
+  const codec = format === 'jpeg' ? 'image/jpeg' : 'image/png';
+  const qualityParam = format === 'jpeg' ? quality / 100 : 1.0;
+  const dataURL = canvas.toDataURL(codec, qualityParam);
+  return dataURLToBuffer(dataURL);
+}
+
+/**
+ * Get buffer for canvas (useful for streaming) - async
+ */
+export async function canvasToBufferDirect(
+  canvas: EmulatedCanvas2D,
   format: ImageFormat = 'png',
   quality: number = 90
-): Buffer {
+): Promise<Buffer> {
   return canvasToBuffer(canvas, format, quality);
 }
