@@ -393,23 +393,24 @@ function drawRoundRectNative(
 
 /**
  * Wrap text to fit within a maximum width
+ * Handles both space-separated words and Chinese characters
  */
 function wrapTextNative(
   text: string,
   maxWidth: number,
   fontSize: number
 ): string[] {
-  const words = text.split(' ');
   const lines: string[] = [];
   let currentLine = '';
 
-  for (const word of words) {
-    const testLine = currentLine ? `${currentLine} ${word}` : word;
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    const testLine = currentLine + char;
     const lineWidth = measureTextWidth(testLine, fontSize);
 
     if (lineWidth > maxWidth && currentLine) {
       lines.push(currentLine);
-      currentLine = word;
+      currentLine = char;
     } else {
       currentLine = testLine;
     }

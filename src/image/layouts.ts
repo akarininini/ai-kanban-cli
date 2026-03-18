@@ -34,6 +34,7 @@ export interface BoardLayout {
 
 /**
  * Calculate text dimensions
+ * Handles both space-separated words and Chinese characters
  */
 export function measureText(
   ctx: CanvasRenderingContext2D,
@@ -43,17 +44,18 @@ export function measureText(
 ): { lines: string[]; height: number } {
   ctx.font = `${fontSize}px sans-serif`;
 
-  const words = text.split(' ');
   const lines: string[] = [];
   let currentLine = '';
 
-  for (const word of words) {
-    const testLine = currentLine ? `${currentLine} ${word}` : word;
+  // Character-by-character wrapping for proper Chinese support
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    const testLine = currentLine + char;
     const metrics = ctx.measureText(testLine);
 
     if (metrics.width > maxWidth && currentLine) {
       lines.push(currentLine);
-      currentLine = word;
+      currentLine = char;
     } else {
       currentLine = testLine;
     }
@@ -80,19 +82,25 @@ export function calculateCardHeight(
   const { cardPadding, titleFontSize, idFontSize, cardMinHeight } = DIMENSIONS;
   const contentWidth = maxWidth - cardPadding * 2;
 
-  // Title height (usually 1-2 lines)
-  const titleHeight = measureText(ctx, card.title, titleFontSize, contentWidth).height;
+  // Title height (max 1 line, matches renderer)
+  const titleLineHeight = titleFontSize * 1.4;
+  const titleHeight = titleLineHeight; // Always 1 line for title
 
   // ID height
   const idHeight = idFontSize * 1.4;
 
-  // Content preview (first 100 chars, max 2 lines)
-  const contentPreview = card.content.slice(0, 100);
+  // Content preview (first 200 chars, max 3 lines - matches renderer)
+  const contentPreview = card.content.slice(0, 200);
+  const bodyLineHeight = DIMENSIONS.bodyFontSize * 1.4;
+  const maxContentLines = 3;
   const contentHeight = contentPreview
-    ? measureText(ctx, contentPreview, DIMENSIONS.bodyFontSize, contentWidth).height
+    ? Math.min(measureText(ctx, contentPreview, DIMENSIONS.bodyFontSize, contentWidth).height, bodyLineHeight * maxContentLines)
     : 0;
 
-  const totalHeight = cardPadding * 2 + titleHeight + 8 + idHeight + (contentPreview ? contentHeight + 8 : 0);
+  // Always add bottom padding for consistent spacing
+  const bottomPadding = 8;
+
+  const totalHeight = cardPadding * 2 + titleHeight + 4 + idHeight + (contentPreview ? 4 : 0) + contentHeight + bottomPadding;
 
   return Math.max(totalHeight, cardMinHeight);
 }

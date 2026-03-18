@@ -13,19 +13,40 @@ export function truncateText(
   measureWidth: (text: string) => number
 ): string[] {
   if (lines.length === 0) return [];
-  if (lines.length <= maxLines) return lines;
 
   const ellipsis = '…';
-  const result = lines.slice(0, maxLines);
-  const lastLine = result[result.length - 1];
 
-  // Truncate last line to fit ellipsis
-  let truncated = lastLine;
-  while (measureWidth(truncated + ellipsis) > maxWidth && truncated.length > 0) {
-    truncated = truncated.slice(0, -1);
+  // If we have more lines than allowed, truncate
+  if (lines.length > maxLines) {
+    const result = lines.slice(0, maxLines);
+    const lastLine = result[result.length - 1];
+
+    // Truncate last line to fit ellipsis
+    let truncated = lastLine;
+    while (measureWidth(truncated + ellipsis) > maxWidth && truncated.length > 0) {
+      truncated = truncated.slice(0, -1);
+    }
+
+    result[result.length - 1] = truncated + ellipsis;
+    return result;
   }
 
-  result[result.length - 1] = truncated + ellipsis;
+  // Even if line count is within limit, check if any line exceeds width
+  const result: string[] = [];
+  for (const line of lines) {
+    // If line fits, add as-is
+    if (measureWidth(line) <= maxWidth) {
+      result.push(line);
+    } else {
+      // Line is too wide, truncate it
+      let truncated = line;
+      while (measureWidth(truncated + ellipsis) > maxWidth && truncated.length > 0) {
+        truncated = truncated.slice(0, -1);
+      }
+      result.push(truncated + ellipsis);
+    }
+  }
+
   return result;
 }
 

@@ -34,3 +34,4 @@ npm-debug.log*
 
 # Kanban generated images
 .kanban/images/
+tmp/
