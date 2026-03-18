@@ -1,34 +1,34 @@
 /**
  * Color schemes and styling constants for board rendering
- * Warm color palette theme
+ * Light+ inspired theme (similar to VS Code Light+)
  */
 
 export const COLORS = {
-  // Background colors - warm browns
-  boardBackground: '#2d2418',
-  columnHeaderBg: '#3d2e1f',
-  columnBg: '#1f1a14',
-  cardBg: '#3a2a1c',
+  // Background colors - light warm tones
+  boardBackground: '#ffffff',
+  columnHeaderBg: '#f3f3f3',
+  columnBg: '#fafafa',
+  cardBg: '#ffffff',
 
-  // Text colors - warm whites and tans
-  headerText: '#f5e6d3',
-  columnTitle: '#fff8f0',
-  cardTitle: '#ffe4c9',
-  cardId: '#a08060',
-  cardDescription: '#c9a87c',
+  // Text colors - dark for light background
+  headerText: '#1a1a1a',
+  columnTitle: '#1a1a1a',
+  cardTitle: '#1a1a1a',
+  cardId: '#6e6e6e',
+  cardDescription: '#5a5a5a',
 
-  // Accent colors - warm oranges and reds
-  highlight: '#e07830',
-  highlightBg: '#5c3d20',
-  overdue: '#d94040',
-  overdueBg: '#5c2020',
-  border: '#5c4030',
+  // Accent colors
+  highlight: '#0066cc',
+  highlightBg: '#e6f2ff',
+  overdue: '#d32f2f',
+  overdueBg: '#ffebee',
+  border: '#e0e0e0',
 
-  // Status colors for columns - warm palette
-  backlogColumn: '#c9a050',    // golden yellow
-  inProgressColumn: '#e07040', // coral orange
-  doneColumn: '#70a050',       // warm green
-  defaultColumn: '#a08060',    // warm tan
+  // Status colors for columns - warm but light
+  backlogColumn: '#d97706',    // amber
+  inProgressColumn: '#0288d1', // light blue
+  doneColumn: '#2e7d32',       // green
+  defaultColumn: '#757575',    // gray
 } as const;
 
 export const DIMENSIONS = {
