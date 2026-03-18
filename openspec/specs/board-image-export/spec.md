@@ -2,11 +2,11 @@
 
 ### Requirement: Export board as image
 
-The system SHALL allow exporting a kanban board as an image file with an explicit output path.
+The system SHALL allow exporting a kanban board as a PNG image file with an explicit output path. All images are rendered at maximum quality (2x scale, 144 DPI).
 
 #### Scenario: Export board to image with required output path
 - **WHEN** user runs `kanban board export <board-name> --image --output ./board.png`
-- **THEN** system generates a PNG image of the board
+- **THEN** system generates a high-quality PNG image of the board
 - **AND** saves image to the specified path
 - **AND** outputs the image file path
 
@@ -14,15 +14,6 @@ The system SHALL allow exporting a kanban board as an image file with an explici
 - **WHEN** user runs `kanban board export <board-name> --image` without `--output`
 - **THEN** system displays error message requiring `--output` option
 - **AND** exits with non-zero status
-
-#### Scenario: Export board with custom format
-- **WHEN** user runs `kanban board export <board-name> --image --output ./board.jpg --format jpeg`
-- **THEN** system generates a JPEG image of the board
-- **AND** saves image to the specified path
-
-#### Scenario: Export board with quality setting
-- **WHEN** user runs `kanban board export <board-name> --image --output ./board.jpg --quality 90`
-- **THEN** system generates JPEG image with specified quality (1-100)
 
 ### Requirement: Export filtered view as image
 
