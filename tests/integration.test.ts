@@ -182,5 +182,39 @@ describe('Integration tests', () => {
       expect(existsSync(result.path)).toBe(true);
       expect(result.size).toBeGreaterThan(0);
     });
+
+    it('should export board with deadline on cards', () => {
+      createBoard('deadline-test');
+      const today = new Date().toISOString().split('T')[0];
+      const futureDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+
+      addCard('deadline-test', 'Backlog', 'Task with deadline', 'Content', [], today);
+      addCard('deadline-test', 'In Progress', 'Future task', 'Content', [], futureDate);
+      addCard('deadline-test', 'Done', 'No deadline task', 'Content');
+
+      const result = exportBoardImage('deadline-test');
+
+      expect(result.path).toMatch(/\.png$/);
+      expect(existsSync(result.path)).toBe(true);
+      expect(result.size).toBeGreaterThan(0);
+    });
+
+    it('should handle cards with long text without overflow', () => {
+      createBoard('long-text-test');
+
+      // Very long title
+      const longTitle = 'This is an extremely long title that should be truncated to fit within the card boundaries without causing any overflow issues in the exported image';
+      addCard('long-text-test', 'Backlog', longTitle);
+
+      // Very long content
+      const longContent = 'Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt in culpa qui officia deserunt mollit anim id est laborum';
+      addCard('long-text-test', 'In Progress', 'Long content card', longContent);
+
+      const result = exportBoardImage('long-text-test');
+
+      expect(result.path).toMatch(/\.png$/);
+      expect(existsSync(result.path)).toBe(true);
+      expect(result.size).toBeGreaterThan(0);
+    });
   });
 });

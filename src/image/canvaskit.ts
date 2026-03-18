@@ -29,7 +29,7 @@ export async function initCanvasKit(): Promise<CanvasKitType> {
     return initPromise;
   }
 
-  initPromise = CanvasKitInit().then((ck) => {
+  initPromise = (CanvasKitInit as any)().then((ck: CanvasKitType) => {
     canvasKitInstance = ck;
 
     // Load font using native API
@@ -45,7 +45,7 @@ export async function initCanvasKit(): Promise<CanvasKitType> {
         bytes[i] = binaryString.charCodeAt(i);
       }
 
-      typeface = ck.Typeface.MakeTypefaceFromData(bytes);
+      typeface = ck.Typeface.MakeTypefaceFromData(bytes.buffer as ArrayBuffer);
       if (!typeface) {
         console.error('Error: Failed to create typeface from font data');
       }
@@ -56,7 +56,7 @@ export async function initCanvasKit(): Promise<CanvasKitType> {
     return ck;
   });
 
-  return initPromise;
+  return initPromise as Promise<CanvasKitType>;
 }
 
 /**

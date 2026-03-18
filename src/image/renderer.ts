@@ -12,6 +12,7 @@ import {
 } from './canvaskit.js';
 import { COLORS, DIMENSIONS, getColumnColor } from './styles.js';
 import { calculateBoardLayout, BoardLayout, CardLayout } from './layouts.js';
+import { truncateText, formatDate } from './text-utils.js';
 import type { Card } from '../types/index.js';
 
 export interface RenderOptions {
@@ -41,6 +42,9 @@ export function renderBoard(
 
   // Create a temporary context for measurements
   const tempSurface = ck.MakeSurface(1, 1);
+  if (!tempSurface) {
+    throw new Error('Failed to create temporary surface');
+  }
   const tempCanvas = tempSurface.getCanvas();
 
   // Calculate layout using temp canvas for text measurements
@@ -217,8 +221,8 @@ function drawCardNative(
   const { cardPadding, cardBorderRadius, titleFontSize, idFontSize, bodyFontSize } = DIMENSIONS;
 
   // Determine colors
-  let bgColor = COLORS.cardBg;
-  let borderColor = COLORS.border;
+  let bgColor: string = COLORS.cardBg;
+  let borderColor: string = COLORS.border;
 
   if (isOverdue) {
     bgColor = COLORS.overdueBg;
@@ -242,31 +246,53 @@ function drawCardNative(
   borderPaint.setStrokeWidth(isHighlighted || isOverdue ? 2 : 1);
   drawRoundRectNative(canvas, borderPaint, x, y, width, height, cardBorderRadius);
 
-  // Draw title
+  const contentX = x + cardPadding;
+  const contentWidth = width - cardPadding * 2;
+  let contentY = y + cardPadding + titleFontSize;
+
+  // Draw title (max 1 line with truncation)
   const titlePaint = new ck.Paint();
   titlePaint.setColor(ck.parseColorString(COLORS.cardTitle));
   titlePaint.setAntiAlias(true);
-
   const titleFont = new ck.Font(typeface, titleFontSize);
-  const contentX = x + cardPadding;
-  let contentY = y + cardPadding + titleFontSize;
 
-  const titleLines = wrapTextNative(card.title, width - cardPadding * 2, titleFontSize);
-  for (const line of titleLines.slice(0, 2)) {
+  const titleLines = wrapTextNative(card.title, contentWidth, titleFontSize);
+  const truncatedTitleLines = truncateText(
+    titleLines,
+    1,
+    contentWidth,
+    (text) => measureTextWidth(text, titleFontSize)
+  );
+
+  for (const line of truncatedTitleLines) {
     canvas.drawText(line, contentX, contentY, titlePaint, titleFont);
     contentY += titleFontSize * 1.4;
   }
 
-  // Draw ID
+  // Draw ID and deadline on same line
   contentY += 4;
   const idPaint = new ck.Paint();
   idPaint.setColor(ck.parseColorString(COLORS.cardId));
   idPaint.setAntiAlias(true);
   const idFont = new ck.Font(typeface, idFontSize);
   canvas.drawText(`#${card.id}`, contentX, contentY, idPaint, idFont);
+
+  // Draw deadline on the right side of ID line
+  if (card.dueDate) {
+    const deadlinePaint = new ck.Paint();
+    deadlinePaint.setColor(ck.parseColorString(isOverdue ? COLORS.overdue : COLORS.cardId));
+    deadlinePaint.setAntiAlias(true);
+    const deadlineFont = new ck.Font(typeface, idFontSize);
+    const deadlineText = `Due: ${formatDate(card.dueDate)}`;
+    const deadlineWidth = measureTextWidth(deadlineText, idFontSize);
+    canvas.drawText(deadlineText, x + width - deadlineWidth - cardPadding, contentY, deadlinePaint, deadlineFont);
+    deadlinePaint.delete();
+    deadlineFont.delete();
+  }
+
   contentY += idFontSize * 1.4;
 
-  // Draw content preview
+  // Draw content preview (max 3 lines with truncation)
   if (card.content) {
     contentY += 4;
     const bodyPaint = new ck.Paint();
@@ -274,10 +300,16 @@ function drawCardNative(
     bodyPaint.setAntiAlias(true);
     const bodyFont = new ck.Font(typeface, bodyFontSize);
 
-    const preview = card.content.slice(0, 100);
-    const previewLines = wrapTextNative(preview, width - cardPadding * 2, bodyFontSize);
+    const preview = card.content.slice(0, 200);
+    const previewLines = wrapTextNative(preview, contentWidth, bodyFontSize);
+    const truncatedPreviewLines = truncateText(
+      previewLines,
+      3,
+      contentWidth,
+      (text) => measureTextWidth(text, bodyFontSize)
+    );
 
-    for (const line of previewLines.slice(0, 2)) {
+    for (const line of truncatedPreviewLines) {
       canvas.drawText(line, contentX, contentY, bodyPaint, bodyFont);
       contentY += bodyFontSize * 1.4;
     }
@@ -286,7 +318,7 @@ function drawCardNative(
     bodyFont.delete();
   }
 
-  // Draw overdue indicator
+  // Draw overdue indicator at top right
   if (isOverdue) {
     const overduePaint = new ck.Paint();
     overduePaint.setColor(ck.parseColorString(COLORS.overdue));

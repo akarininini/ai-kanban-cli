@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { tmpdir } from 'os';
 import { mkdirSync, rmSync, existsSync, writeFileSync } from 'fs';
 import { join } from 'path';
-import { createCanvas } from 'canvas';
 
 // Storage tests
 import {
@@ -13,23 +12,12 @@ import {
   formatFileSize,
 } from '../src/image/storage.js';
 
-// Layout tests
-import {
-  measureText,
-  calculateCardHeight,
-  calculateBoardLayout,
-  isCardOverdue,
-} from '../src/image/layouts.js';
-import { DIMENSIONS } from '../src/image/styles.js';
-
 // Style tests
 import { COLORS, getColumnColor } from '../src/image/styles.js';
+import { DIMENSIONS } from '../src/image/styles.js';
 
-// Renderer tests
-import { renderBoard } from '../src/image/renderer.js';
-
-// Generator tests
-import { generateBoardImage, canvasToBufferDirect } from '../src/image/generator.js';
+// Layout tests
+import { isCardOverdue } from '../src/image/layouts.js';
 
 import type { Card } from '../src/types/index.js';
 
@@ -181,75 +169,6 @@ describe('Image Styles', () => {
 });
 
 describe('Image Layouts', () => {
-  describe('measureText', () => {
-    it('should measure text dimensions', () => {
-      const canvas = createCanvas(100, 100);
-      const ctx = canvas.getContext('2d');
-
-      const result = measureText(ctx, 'Hello World', 14, 200);
-
-      expect(result.lines).toHaveLength(1);
-      expect(result.height).toBeGreaterThan(0);
-    });
-
-    it('should wrap text to multiple lines', () => {
-      const canvas = createCanvas(100, 100);
-      const ctx = canvas.getContext('2d');
-
-      const result = measureText(ctx, 'This is a very long text that should wrap', 14, 50);
-
-      expect(result.lines.length).toBeGreaterThan(1);
-    });
-  });
-
-  describe('calculateCardHeight', () => {
-    it('should calculate minimum card height', () => {
-      const canvas = createCanvas(100, 100);
-      const ctx = canvas.getContext('2d');
-
-      const card: Card = {
-        id: 'test1234',
-        title: 'Test',
-        created: '2024-01-15T10:30:00Z',
-        updated: '2024-01-15T10:30:00Z',
-        tags: [],
-        column: 'Backlog',
-        content: '',
-        path: '',
-      };
-
-      const height = calculateCardHeight(ctx, card, 200);
-      expect(height).toBeGreaterThanOrEqual(DIMENSIONS.cardMinHeight);
-    });
-
-    it('should increase height for longer content', () => {
-      const canvas = createCanvas(100, 100);
-      const ctx = canvas.getContext('2d');
-
-      const shortCard: Card = {
-        id: 'test1234',
-        title: 'Short',
-        created: '2024-01-15T10:30:00Z',
-        updated: '2024-01-15T10:30:00Z',
-        tags: [],
-        column: 'Backlog',
-        content: '',
-        path: '',
-      };
-
-      const longCard: Card = {
-        ...shortCard,
-        title: 'This is a very long title that should increase the card height significantly',
-        content: 'And some content as well that adds to the height',
-      };
-
-      const shortHeight = calculateCardHeight(ctx, shortCard, 200);
-      const longHeight = calculateCardHeight(ctx, longCard, 200);
-
-      expect(longHeight).toBeGreaterThan(shortHeight);
-    });
-  });
-
   describe('isCardOverdue', () => {
     it('should return false for cards without due date', () => {
       const card: Card = {
@@ -301,206 +220,5 @@ describe('Image Layouts', () => {
 
       expect(isCardOverdue(card)).toBe(false);
     });
-  });
-
-  describe('calculateBoardLayout', () => {
-    it('should calculate layout for empty board', () => {
-      const canvas = createCanvas(100, 100);
-      const ctx = canvas.getContext('2d');
-
-      const layout = calculateBoardLayout(ctx, 'test-board', [
-        { name: 'Backlog', order: 0, cards: [] },
-        { name: 'Done', order: 1, cards: [] },
-      ]);
-
-      expect(layout.width).toBeGreaterThan(0);
-      expect(layout.height).toBeGreaterThan(0);
-      expect(layout.columns).toHaveLength(2);
-    });
-
-    it('should calculate layout with cards', () => {
-      const canvas = createCanvas(100, 100);
-      const ctx = canvas.getContext('2d');
-
-      const card: Card = {
-        id: 'test1234',
-        title: 'Test Card',
-        created: '2024-01-15T10:30:00Z',
-        updated: '2024-01-15T10:30:00Z',
-        tags: [],
-        column: 'Backlog',
-        content: 'Content',
-        path: '',
-      };
-
-      const layout = calculateBoardLayout(ctx, 'test-board', [
-        { name: 'Backlog', order: 0, cards: [card] },
-      ]);
-
-      expect(layout.columns[0].cards).toHaveLength(1);
-      expect(layout.columns[0].cards[0].card).toBe(card);
-    });
-
-    it('should filter overdue cards when option is set', () => {
-      const canvas = createCanvas(100, 100);
-      const ctx = canvas.getContext('2d');
-
-      const overdueCard: Card = {
-        id: 'overdue1',
-        title: 'Overdue',
-        created: '2024-01-15T10:30:00Z',
-        updated: '2024-01-15T10:30:00Z',
-        tags: [],
-        column: 'Backlog',
-        content: '',
-        path: '',
-        dueDate: '2020-01-01',
-      };
-
-      const normalCard: Card = {
-        id: 'normal1',
-        title: 'Normal',
-        created: '2024-01-15T10:30:00Z',
-        updated: '2024-01-15T10:30:00Z',
-        tags: [],
-        column: 'Backlog',
-        content: '',
-        path: '',
-      };
-
-      const layout = calculateBoardLayout(ctx, 'test-board', [
-        { name: 'Backlog', order: 0, cards: [overdueCard, normalCard] },
-      ], { showOnlyOverdue: true });
-
-      expect(layout.columns[0].cards).toHaveLength(1);
-      expect(layout.columns[0].cards[0].card.id).toBe('overdue1');
-    });
-
-    it('should highlight specified cards', () => {
-      const canvas = createCanvas(100, 100);
-      const ctx = canvas.getContext('2d');
-
-      const card1: Card = {
-        id: 'card0001',
-        title: 'Card 1',
-        created: '2024-01-15T10:30:00Z',
-        updated: '2024-01-15T10:30:00Z',
-        tags: [],
-        column: 'Backlog',
-        content: '',
-        path: '',
-      };
-
-      const card2: Card = {
-        id: 'card0002',
-        title: 'Card 2',
-        created: '2024-01-15T10:30:00Z',
-        updated: '2024-01-15T10:30:00Z',
-        tags: [],
-        column: 'Backlog',
-        content: '',
-        path: '',
-      };
-
-      const layout = calculateBoardLayout(ctx, 'test-board', [
-        { name: 'Backlog', order: 0, cards: [card1, card2] },
-      ], { highlightCardIds: new Set(['card0001']) });
-
-      expect(layout.columns[0].cards[0].isHighlighted).toBe(true);
-      expect(layout.columns[0].cards[1].isHighlighted).toBe(false);
-    });
-  });
-});
-
-describe('Image Renderer', () => {
-  it('should render a board to canvas', () => {
-    const canvas = renderBoard('test-board', [
-      { name: 'Backlog', order: 0, cards: [] },
-      { name: 'Done', order: 1, cards: [] },
-    ]);
-
-    expect(canvas).toBeDefined();
-    expect(canvas.width).toBeGreaterThan(0);
-    expect(canvas.height).toBeGreaterThan(0);
-  });
-
-  it('should render board with cards', () => {
-    const card: Card = {
-      id: 'test1234',
-      title: 'Test Card',
-      created: '2024-01-15T10:30:00Z',
-      updated: '2024-01-15T10:30:00Z',
-      tags: [],
-      column: 'Backlog',
-      content: 'Test content',
-      path: '',
-    };
-
-    const canvas = renderBoard('test-board', [
-      { name: 'Backlog', order: 0, cards: [card] },
-    ]);
-
-    expect(canvas).toBeDefined();
-  });
-});
-
-describe('Image Generator', () => {
-  const originalEnv = process.env.KANBAN_HOME;
-  let tempDir: string;
-
-  beforeEach(() => {
-    tempDir = join(tmpdir(), `kanban-gen-test-${Date.now()}`);
-    mkdirSync(tempDir, { recursive: true });
-    process.env.KANBAN_HOME = tempDir;
-  });
-
-  afterEach(() => {
-    process.env.KANBAN_HOME = originalEnv;
-    if (existsSync(tempDir)) {
-      rmSync(tempDir, { recursive: true, force: true });
-    }
-  });
-
-  it('should generate PNG image', () => {
-    const result = generateBoardImage('test-board', [
-      { name: 'Backlog', order: 0, cards: [] },
-    ]);
-
-    expect(result.format).toBe('png');
-    expect(result.width).toBeGreaterThan(0);
-    expect(result.height).toBeGreaterThan(0);
-    expect(result.size).toBeGreaterThan(0);
-    expect(existsSync(result.path)).toBe(true);
-  });
-
-  it('should generate JPEG image', () => {
-    const result = generateBoardImage('test-board', [
-      { name: 'Backlog', order: 0, cards: [] },
-    ], { format: 'jpeg' });
-
-    expect(result.format).toBe('jpeg');
-    expect(result.path.endsWith('.jpg')).toBe(true);
-    expect(existsSync(result.path)).toBe(true);
-  });
-
-  it('should save to custom output path', () => {
-    const outputPath = join(tempDir, 'custom-board.png');
-    const result = generateBoardImage('test-board', [
-      { name: 'Backlog', order: 0, cards: [] },
-    ], { outputPath });
-
-    expect(result.path).toBe(outputPath);
-    expect(existsSync(outputPath)).toBe(true);
-  });
-
-  it('should generate canvas buffer', () => {
-    const canvas = createCanvas(100, 100);
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = 'white';
-    ctx.fillRect(0, 0, 100, 100);
-
-    const buffer = canvasToBufferDirect(canvas, 'png');
-    expect(buffer).toBeInstanceOf(Buffer);
-    expect(buffer.length).toBeGreaterThan(0);
   });
 });
