@@ -1,119 +1,126 @@
 # AI Kanban CLI
 
-专为 AI agents 设计的看板命令行工具。使用纯文件系统存储（文件夹 + Markdown），无需数据库依赖。
+A file-based Kanban CLI tool designed for AI agents. Store everything as Markdown files - no database required.
 
-## 特性
+[![Build Status](https://img.shields.io/badge/build-passing-brightgreen)](https://github.com)
+[![Node Version](https://img.shields.io/badge/node-%3E%3D18.0.0-brightgreen)](https://nodejs.org)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-- **AI 友好**: 简洁可预测的命令结构，支持 JSON 输出
-- **文件即数据库**: 所有数据以 Markdown 文件存储，便于版本控制
-- **零依赖运行时**: 无需数据库或外部服务
-- **Schema 验证**: 内置文件格式验证工具
-- **自动配色**: 列颜色自动分配，与列名无关，确保视觉区分
+## Features
 
-## 技术栈
+- 🤖 **AI-friendly**: Clean command structure with JSON output
+- 📁 **File-based**: All data stored as Markdown for easy version control
+- 🎨 **Auto-coloring**: Columns automatically get distinct colors
+- 🖼️ **Image Export**: Export boards as high-quality PNG images
+- ✅ **Schema Validation**: Built-in format validation
 
-| 类别 | 技术 |
-|------|------|
-| 语言 | TypeScript 5.x |
-| 运行时 | Node.js 18+ |
-| CLI 框架 | Commander.js |
-| Schema 验证 | Zod |
-| Frontmatter 解析 | gray-matter |
-| YAML 处理 | yaml |
-| 测试框架 | Vitest |
+## Tech Stack
 
-## 安装
+| Category | Technology |
+|----------|-----------|
+| Language | TypeScript 5.x |
+| Runtime | Node.js 18+ |
+| CLI Framework | [Commander.js](https://www.npmjs.com/package/commander) |
+| Schema Validation | [Zod](https://www.npmjs.com/package/zod) |
+| Canvas Rendering | [CanvasKit WASM](https://www.npmjs.com/package/canvaskit-wasm) |
+
+## Installation
 
 ```bash
 npm install -g ai-kanban
 ```
 
-## 快速开始
+## Quick Start
 
 ```bash
-# 创建看板
+# Create a board
 kanban board create my-project
 
-# 添加卡片
-kanban card add my-project Backlog "实现用户登录功能"
+# Add a card
+kanban card add my-project Backlog "Implement user login"
 
-# 查看看板
+# View board
 kanban board show my-project
 
-# 移动卡片
+# Move card
 kanban card move my-project <card-id> "In Progress"
 ```
 
-## 命令概览
+## Usage
 
-### Board 管理
-
-```bash
-kanban board create <name>           # 创建看板
-kanban board list                    # 列出所有看板
-kanban board show <name>             # 查看看板详情
-kanban board delete <name>           # 删除看板
-kanban board archive <name>          # 归档看板
-kanban board export <name> --image --output ./board.png  # 导出看板图片
-```
-
-### 图片导出
+### Board Management
 
 ```bash
-# 导出看板为 PNG 图片（最高质量）
-kanban board export <board> --image --output ./board.png  # 导出为 PNG
-kanban board export <board> --image --output ./board.png --highlight id1 id2  # 高亮指定卡片
-kanban board export <board> --image --output ./overdue.png --overdue  # 仅显示逾期卡片
+kanban board create <name>           # Create board
+kanban board list                    # List all boards
+kanban board show <name>             # Show board details
+kanban board delete <name>           # Delete board
+kanban board archive <name>          # Archive board
 ```
 
-**列颜色说明**: 列颜色自动分配，基于列的位置而非名称。即使自定义列名，每列也会获得不同的颜色以确保视觉区分。颜色从 12 种精心调配的颜色中循环选择。
-
-**图像质量**: 所有图片以最高质量导出（PNG 格式，144 DPI），确保在所有显示器上清晰可见。
-
-### Column 管理
+### Column Management
 
 ```bash
-kanban column add <board> <name>     # 添加列
-kanban column list <board>           # 列出所有列
-kanban column rename <board> <old> <new>  # 重命名列
-kanban column move <board> <name> --position <n>  # 调整列顺序
-kanban column delete <board> <name>  # 删除列
+kanban column add <board> <name>               # Add column
+kanban column list <board>                   # List columns
+kanban column rename <board> <old> <new>      # Rename column
+kanban column move <board> <name> --pos <n>   # Move column
+kanban column delete <board> <name>           # Delete column
 ```
 
-### Card 管理
+### Card Management
 
 ```bash
-kanban card add <board> <column> <title>    # 创建卡片
-kanban card show <board> <id>               # 查看卡片
-kanban card edit <board> <id> [options]     # 编辑卡片
-kanban card move <board> <id> <column>      # 移动卡片
-kanban card delete <board> <id>             # 删除卡片
-kanban card list <board> [options]          # 列出卡片
-kanban card search <board> <keyword>        # 搜索卡片
-kanban card search <board> <keyword> --image --output ./search.png  # 导出搜索结果图片
+kanban card add <board> <column> <title>             # Create card
+kanban card add <board> <column> <title> \
+  --content "Description" \
+  --tags feature urgent \
+  --due 2024-03-15                                 # With options
+kanban card show <board> <id>                        # Show card
+kanban card edit <board> <id> --title "New title"     # Edit card
+kanban card edit <board> <id> --due none              # Remove deadline
+kanban card move <board> <id> <column>                # Move card
+kanban card delete <board> <id>                       # Delete card
+kanban card list <board>                              # List cards
+kanban card list <board> --overdue                    # List overdue
+kanban card list <board> --due-soon --days 7          # Due within 7 days
+kanban card search <board> <keyword>                  # Search cards
 ```
 
-### 搜索图片导出
+### Image Export
 
 ```bash
-kanban card search <board> <keyword> --image --output ./search.png  # 导出搜索结果为 PNG
+# Export board as PNG (maximum quality)
+kanban board export <name> --image --output ./board.png
+
+# Highlight specific cards
+kanban board export <name> --image --output ./board.png --highlight id1 id2
+
+# Export only overdue cards
+kanban board export <name> --image --output ./overdue.png --overdue
+
+# Export search results
+kanban card search <board> <keyword> --image --output ./search.png
 ```
 
-### Schema 验证
+**Color Assignment**: Column colors are automatically assigned based on position, not names. Each column gets a unique color from a curated 12-color palette.
+
+**Image Quality**: All images are exported at maximum quality (PNG format, 2x scale / 144 DPI) for crisp display on all screens.
+
+### Schema Validation
 
 ```bash
-kanban schema validate <board>       # 验证看板格式
-kanban schema validate --all         # 验证所有看板
-kanban schema validate --fix         # 自动修复问题
-kanban schema export --format json   # 导出 JSON Schema
+kanban schema validate <board>       # Validate board format
+kanban schema validate --all         # Validate all boards
+kanban schema export --format json   # Export JSON Schema
 ```
 
-## 存储结构
+## Storage Structure
 
 ```
 ~/.kanban/boards/
 └── my-project/
-    ├── .kanban.yaml          # 看板元数据
+    ├── .kanban.yaml          # Board metadata
     ├── Backlog/
     │   ├── abc123.md
     │   └── def456.md
@@ -123,53 +130,58 @@ kanban schema export --format json   # 导出 JSON Schema
         └── jkl012.md
 ```
 
-### 卡片文件格式
+## Card File Format
 
 ```markdown
 ---
 id: abc123
-title: 实现用户登录功能
+title: Implement user login
 created: 2024-01-15T10:30:00Z
 updated: 2024-01-15T14:20:00Z
 tags:
   - feature
   - auth
 column: Backlog
+dueDate: 2024-03-15
 ---
 
-## 描述
+## Description
 
-实现基于 JWT 的用户登录功能...
+Implement JWT-based user login...
 
-## 任务
+## Tasks
 
-- [ ] 设计登录表单
-- [ ] 实现后端 API
-- [ ] 添加单元测试
+- [ ] Design login form
+- [ ] Implement backend API
+- [ ] Add unit tests
 ```
 
-## 环境变量
+## Environment Variables
 
-| 变量 | 说明 | 默认值 |
-|------|------|--------|
-| `KANBAN_HOME` | 看板存储目录 | `~/.kanban` |
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `KANBAN_HOME` | Board storage directory | `~/.kanban` |
 
-## 开发
+## Development
 
 ```bash
-# 安装依赖
+# Install dependencies
 npm install
 
-# 构建
+# Build
 npm run build
 
-# 开发模式
-npm run dev
-
-# 运行测试
+# Run tests
 npm test
+
+# Build skill bundle
+npm run build:skill
 ```
 
-## 许可证
+## License
 
-MIT
+[MIT](LICENSE)
+
+---
+
+[README.zh-CN](README.zh-CN) 中文文档
