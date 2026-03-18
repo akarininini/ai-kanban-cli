@@ -46,7 +46,51 @@ kanban board show my-project
 kanban card move my-project <card-id> "In Progress"
 ```
 
-## Usage
+## Usage with AI
+
+This tool is designed for AI assistants like Claude. You can manage your kanban boards through natural conversation:
+
+### Example Conversations
+
+**Create a project board:**
+```
+You: Create a kanban board called "website-redesign" with columns: Backlog, Design, Development, Testing, Done
+AI: I'll create that board for you with those columns...
+```
+
+**Add tasks:**
+```
+You: Add these tasks to the website-redesign board:
+- Design new homepage mockup
+- Implement responsive navigation
+- Set up CI/CD pipeline
+AI: Adding those tasks to the Backlog column...
+```
+
+**Track progress:**
+```
+You: Move "Design new homepage mockup" to Done
+AI: Moving the card to the Done column...
+```
+
+**Get status:**
+```
+You: Show me the website-redesign board
+AI: Here's your current board... [displays board]
+```
+
+**Export as image:**
+```
+You: Export the website-redesign board as an image
+AI: I'll export the board as a PNG image...
+```
+
+### Tips for AI Interaction
+
+- **Be specific with names** - Use exact board and column names
+- **Batch operations** - Ask to do multiple things at once
+- **Natural language** - Just describe what you want in plain English
+- **Image exports** - Ask to "export as image" to get a visual board snapshot
 
 ### Board Management
 
