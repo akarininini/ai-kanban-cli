@@ -4,7 +4,6 @@ import { createBoardDirectory, readBoardMetadata, boardExists, listBoards as lis
 import { getBoardPath, getStoragePath } from '../storage/path.js';
 import { listColumns, listCards } from '../storage/list.js';
 import { generateBoardImage, GenerateResult, GenerateOptions } from '../image/generator.js';
-import { listImages, cleanupImages, ImageInfo, formatFileSize, ensureImagesDir } from '../image/storage.js';
 import type { Board, ColumnDefinition } from '../types/index.js';
 
 /**
@@ -88,18 +87,15 @@ export function archiveBoard(name: string): string {
 export interface ExportBoardImageOptions {
   format?: 'png' | 'jpeg';
   quality?: number;
-  output?: string;
+  output: string; // Required output path
   highlight?: string[];
   overdue?: boolean;
 }
 
-export function exportBoardImage(name: string, options: ExportBoardImageOptions = {}): GenerateResult {
+export function exportBoardImage(name: string, options: ExportBoardImageOptions): GenerateResult {
   if (!boardExists(name)) {
     throw new Error(`Board '${name}' not found`);
   }
-
-  // Ensure images directory exists
-  ensureImagesDir();
 
   // Get board structure
   const metadata = readBoardMetadata(name);
@@ -122,20 +118,4 @@ export function exportBoardImage(name: string, options: ExportBoardImageOptions 
   };
 
   return generateBoardImage(name, columnsWithCards, generateOptions);
-}
-
-/**
- * List generated images
- */
-export function listBoardImages(boardName?: string): ImageInfo[] {
-  return listImages(boardName);
-}
-
-/**
- * Clean up old images
- */
-export function cleanupBoardImages(retentionDays?: number): { removed: number; totalSize: number } {
-  // Use default retention from config if not specified
-  const days = retentionDays || 7;
-  return cleanupImages(days);
 }

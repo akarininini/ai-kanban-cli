@@ -313,9 +313,10 @@ describe('Card commands', () => {
       addCard('test-board', 'Backlog', 'Implement login feature');
       addCard('test-board', 'Backlog', 'Fix bug in checkout');
 
-      const result = exportSearchImage('test-board', 'login');
+      const outputPath = join(tempDir, 'search-result.png');
+      const result = exportSearchImage('test-board', 'login', { output: outputPath });
 
-      expect(result.path).toMatch(/\.png$/);
+      expect(result.path).toBe(outputPath);
       expect(existsSync(result.path)).toBe(true);
       expect(result.format).toBe('png');
       expect(result.size).toBeGreaterThan(0);
@@ -324,9 +325,10 @@ describe('Card commands', () => {
     it('should generate JPEG image when format specified', () => {
       addCard('test-board', 'Backlog', 'Test card');
 
-      const result = exportSearchImage('test-board', 'Test', { format: 'jpeg' });
+      const outputPath = join(tempDir, 'search-result.jpg');
+      const result = exportSearchImage('test-board', 'Test', { format: 'jpeg', output: outputPath });
 
-      expect(result.path).toMatch(/\.(jpg|jpeg)$/);
+      expect(result.path).toBe(outputPath);
       expect(result.format).toBe('jpeg');
     });
 
@@ -341,13 +343,14 @@ describe('Card commands', () => {
     });
 
     it('should throw if board does not exist', () => {
-      expect(() => exportSearchImage('nonexistent', 'keyword')).toThrow('not found');
+      expect(() => exportSearchImage('nonexistent', 'keyword', { output: join(tempDir, 'test.png') })).toThrow('not found');
     });
 
     it('should handle no results case', () => {
       addCard('test-board', 'Backlog', 'Some card');
 
-      const result = exportSearchImage('test-board', 'nonexistent-keyword');
+      const outputPath = join(tempDir, 'no-results.png');
+      const result = exportSearchImage('test-board', 'nonexistent-keyword', { output: outputPath });
 
       expect(existsSync(result.path)).toBe(true);
       expect(result.size).toBeGreaterThan(0);

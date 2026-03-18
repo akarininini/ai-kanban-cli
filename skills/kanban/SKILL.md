@@ -52,20 +52,14 @@ node kanban.bundle.cjs board delete <name> --json
 # Archive a board
 node kanban.bundle.cjs board archive <name> --json
 
-# Export board as image
-node kanban.bundle.cjs board export <name> --image --json
+# Export board as image (output path required)
+node kanban.bundle.cjs board export <name> --image --output ./board.png --json
 
-# Export as JPEG with custom path
-node kanban.bundle.cjs board export <name> --image --format jpeg --output ./board.jpg --json
+# Export as JPEG with quality setting
+node kanban.bundle.cjs board export <name> --image --format jpeg --quality 90 --output ./board.jpg --json
 
 # Export with card highlighting
-node kanban.bundle.cjs board export <name> --image --highlight <card-id-1> <card-id-2> --json
-
-# List generated images
-node kanban.bundle.cjs board images --json
-
-# Clean up old images
-node kanban.bundle.cjs board images --cleanup --days 7 --json
+node kanban.bundle.cjs board export <name> --image --output ./board.png --highlight <card-id-1> <card-id-2> --json
 ```
 
 ### Column Management
@@ -143,17 +137,11 @@ node kanban.bundle.cjs card list <board> --sort deadline --json
 # Search cards by keyword
 node kanban.bundle.cjs card search <board> <keyword> --json
 
-# Search and export results as image
-node kanban.bundle.cjs card search <board> <keyword> --image --json
-
-# Search with JPEG format
-node kanban.bundle.cjs card search <board> <keyword> --image --format jpeg --json
-
-# Search with custom output path
+# Search and export results as image (output path required)
 node kanban.bundle.cjs card search <board> <keyword> --image --output ./search.png --json
 
-# Search and open image after generation
-node kanban.bundle.cjs card search <board> <keyword> --image --open --json
+# Search with JPEG format
+node kanban.bundle.cjs card search <board> <keyword> --image --format jpeg --output ./search.jpg --json
 
 # Show deadline summary
 node kanban.bundle.cjs card deadline <board> --json
@@ -173,22 +161,18 @@ node kanban.bundle.cjs schema export --format json
 ```
 
 ## Storage Structure
-
 ```
 ~/.kanban/
-├── boards/
-│   └── my-project/
-│       ├── .kanban.yaml          # Board metadata
-│       ├── Backlog/
-│       │   ├── abc123.md
-│       │   └── def456.md
-│       ├── In Progress/
-│       │   └── ghi789.md
-│       └── Done/
-│           └── jkl012.md
-└── images/                       # Generated board images
-    ├── my-project-2024-03-17T10-30-00.png
-    └── my-project-2024-03-17T14-20-00.jpg
+└── boards/
+    └── my-project/
+        ├── .kanban.yaml          # Board metadata
+        ├── Backlog/
+        │   ├── abc123.md
+        │   └── def456.md
+        ├── In Progress/
+        │   └── ghi789.md
+        └── Done/
+            └── jkl012.md
 ```
 
 ## Card File Format
@@ -234,7 +218,6 @@ The `dueDate` field is optional and uses ISO-8601 date format (YYYY-MM-DD).
 5. **Set deadlines** for time-sensitive tasks using `--due YYYY-MM-DD`
 6. **Review overdue tasks** regularly with `card list --overdue`
 7. **Export board images** for sharing status updates with team members
-8. **Clean up old images** periodically with `board images --cleanup`
 
 ## Common Workflows
 
@@ -278,42 +261,27 @@ node kanban.bundle.cjs card list my-project --due-soon --days 7 --json
 
 ### Image Export
 ```bash
-# Export board as PNG image
-node kanban.bundle.cjs board export my-project --image --json
+# Export board as PNG image (output path required)
+node kanban.bundle.cjs board export my-project --image --output ./board.png --json
 
 # Export as JPEG with quality setting
-node kanban.bundle.cjs board export my-project --image --format jpeg --quality 90 --json
-
-# Export to custom path and open
-node kanban.bundle.cjs board export my-project --image --output ./sprint-board.png --open --json
+node kanban.bundle.cjs board export my-project --image --format jpeg --quality 90 --output ./board.jpg --json
 
 # Highlight specific cards (e.g., blocked items)
-node kanban.bundle.cjs board export my-project --image --highlight abc123 def456 --json
+node kanban.bundle.cjs board export my-project --image --output ./board.png --highlight abc123 def456 --json
 
 # Export only overdue cards
-node kanban.bundle.cjs board export my-project --image --overdue --json
-
-# List all generated images
-node kanban.bundle.cjs board images --json
-
-# List images for specific board
-node kanban.bundle.cjs board images --board my-project --json
-
-# Clean up images older than 7 days
-node kanban.bundle.cjs board images --cleanup --days 7 --json
+node kanban.bundle.cjs board export my-project --image --output ./overdue.png --overdue --json
 ```
 
 ### Search Image Export
 ```bash
-# Export search results as image (shows board with matched cards highlighted)
-node kanban.bundle.cjs card search my-project "login" --image --json
+# Export search results as image (output path required)
+node kanban.bundle.cjs card search my-project "login" --image --output ./search.png --json
 
 # Export search results as JPEG
-node kanban.bundle.cjs card search my-project "bug" --image --format jpeg --json
+node kanban.bundle.cjs card search my-project "bug" --image --format jpeg --output ./search.jpg --json
 
 # Export search results to custom path
 node kanban.bundle.cjs card search my-project "urgent" --image --output ./urgent-tasks.png --json
-
-# Export and open image
-node kanban.bundle.cjs card search my-project "deadline" --image --open --json
 ```

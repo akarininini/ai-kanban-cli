@@ -7,7 +7,6 @@ import type { Card, CardFrontmatter } from '../types/index.js';
 import { generateCardId } from '../utils/id.js';
 import { isOverdue, isDueSoon, sortByDeadline, getTodayDate, groupByDeadline } from '../utils/deadline.js';
 import { generateBoardImage, GenerateResult, GenerateOptions } from '../image/generator.js';
-import { ensureImagesDir } from '../image/storage.js';
 
 /**
  * Find which column a card belongs to
@@ -279,20 +278,17 @@ export function deadlineSummary(boardName: string): {
 export interface ExportSearchImageOptions {
   format?: 'png' | 'jpeg';
   quality?: number;
-  output?: string;
+  output: string; // Required output path
 }
 
 export function exportSearchImage(
   boardName: string,
   keyword: string,
-  options: ExportSearchImageOptions = {}
+  options: ExportSearchImageOptions
 ): GenerateResult {
   if (!boardExists(boardName)) {
     throw new Error(`Board '${boardName}' not found`);
   }
-
-  // Ensure images directory exists
-  ensureImagesDir();
 
   // Get search results
   const matchedCards = searchCards(boardName, keyword);
@@ -308,9 +304,6 @@ export function exportSearchImage(
     order: col.order,
     cards: listCardsStorage(boardName, col.name),
   }));
-
-  // Truncate keyword for filename (max 20 chars)
-  const keywordForFilename = keyword.length > 20 ? keyword.slice(0, 20) : keyword;
 
   // Generate image with highlighted cards and search keyword
   const generateOptions: GenerateOptions = {

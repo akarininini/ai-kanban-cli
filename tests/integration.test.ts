@@ -132,9 +132,10 @@ describe('Integration tests', () => {
       addCard('image-test', 'Backlog', 'Task 1');
       addCard('image-test', 'In Progress', 'Task 2');
 
-      const result = exportBoardImage('image-test');
+      const outputPath = join(tempDir, 'image-test.png');
+      const result = exportBoardImage('image-test', { output: outputPath });
 
-      expect(result.path).toMatch(/\.png$/);
+      expect(result.path).toBe(outputPath);
       expect(existsSync(result.path)).toBe(true);
       expect(result.format).toBe('png');
       expect(result.size).toBeGreaterThan(0);
@@ -145,9 +146,10 @@ describe('Integration tests', () => {
       addCard('search-image-test', 'Backlog', 'Implement login');
       addCard('search-image-test', 'Backlog', 'Fix checkout bug');
 
-      const result = exportSearchImage('search-image-test', 'login');
+      const outputPath = join(tempDir, 'search.png');
+      const result = exportSearchImage('search-image-test', 'login', { output: outputPath });
 
-      expect(result.path).toMatch(/\.png$/);
+      expect(result.path).toBe(outputPath);
       expect(existsSync(result.path)).toBe(true);
       expect(result.format).toBe('png');
     });
@@ -156,9 +158,10 @@ describe('Integration tests', () => {
       createBoard('search-jpeg-test');
       addCard('search-jpeg-test', 'Backlog', 'Test card');
 
-      const result = exportSearchImage('search-jpeg-test', 'Test', { format: 'jpeg' });
+      const outputPath = join(tempDir, 'search.jpg');
+      const result = exportSearchImage('search-jpeg-test', 'Test', { format: 'jpeg', output: outputPath });
 
-      expect(result.path).toMatch(/\.(jpg|jpeg)$/);
+      expect(result.path).toBe(outputPath);
       expect(result.format).toBe('jpeg');
     });
 
@@ -177,7 +180,8 @@ describe('Integration tests', () => {
       createBoard('no-results-test');
       addCard('no-results-test', 'Backlog', 'Some card');
 
-      const result = exportSearchImage('no-results-test', 'nonexistent');
+      const outputPath = join(tempDir, 'no-results.png');
+      const result = exportSearchImage('no-results-test', 'nonexistent', { output: outputPath });
 
       expect(existsSync(result.path)).toBe(true);
       expect(result.size).toBeGreaterThan(0);
@@ -192,9 +196,10 @@ describe('Integration tests', () => {
       addCard('deadline-test', 'In Progress', 'Future task', 'Content', [], futureDate);
       addCard('deadline-test', 'Done', 'No deadline task', 'Content');
 
-      const result = exportBoardImage('deadline-test');
+      const outputPath = join(tempDir, 'deadline.png');
+      const result = exportBoardImage('deadline-test', { output: outputPath });
 
-      expect(result.path).toMatch(/\.png$/);
+      expect(result.path).toBe(outputPath);
       expect(existsSync(result.path)).toBe(true);
       expect(result.size).toBeGreaterThan(0);
     });
@@ -210,9 +215,10 @@ describe('Integration tests', () => {
       const longContent = 'Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt in culpa qui officia deserunt mollit anim id est laborum';
       addCard('long-text-test', 'In Progress', 'Long content card', longContent);
 
-      const result = exportBoardImage('long-text-test');
+      const outputPath = join(tempDir, 'long-text.png');
+      const result = exportBoardImage('long-text-test', { output: outputPath });
 
-      expect(result.path).toMatch(/\.png$/);
+      expect(result.path).toBe(outputPath);
       expect(existsSync(result.path)).toBe(true);
       expect(result.size).toBeGreaterThan(0);
     });

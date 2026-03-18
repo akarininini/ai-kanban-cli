@@ -8,4 +8,3 @@ export * from './renderer.js';
 export * from './layouts.js';
 export * from './styles.js';
 export * from './generator.js';
-export * from './storage.js';
